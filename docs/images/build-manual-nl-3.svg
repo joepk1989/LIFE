@@ -60,6 +60,6 @@
 <text fill="#8b93a1" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="600" text-anchor="middle" x="1099" y="260">GND</text>
 <path d="M270 211 L270 424 L1099 424 L1099 270" fill="none" stroke="#e5484d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
 <path d="M196 236 L196 408 L1085 408 L1085 270" fill="none" stroke="#8b93a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
-<text fill="#e5484d" font-family="Roboto Mono, monospace" font-size="10" font-weight="400" text-anchor="middle" x="660" y="446">bijvoedingspaar — een tweede toevoer van dezelfde klem naar het andere eind van de streng</text>
+<text fill="#e5484d" font-family="Roboto Mono, monospace" font-size="10" font-weight="400" text-anchor="middle" x="660" y="446">bijvoedingspaar — een tweede toevoer, na de 3 A-zekering afgetakt, naar het andere eind van de streng</text>
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="660" y="466">laat je het weg, dan brandt de verre hoek doffer en drijft het wit naar roze</text>
 </svg>

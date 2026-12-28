@@ -68,7 +68,7 @@
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9" font-weight="400" text-anchor="end" x="966" y="190">5V GND DI</text>
 <path d="M886 223 L886 270 L1186 270 L1186 252" fill="none" stroke="#e5484d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 <path d="M902 225 L902 262 L1174 262 L1174 252" fill="none" stroke="#8b93a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="284">bijvoeding — zelfde klem, verre eind van de streng</text>
+<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="284">bijvoeding — na de 3 A-zekering, naar het verre eind</text>
 <text fill="#45d7e0" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="600" text-anchor="end" x="838" y="310">OUT 2</text>
 <text fill="#e5484d" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="331.5">+</text>
 <text fill="#8b93a1" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="344.5">−</text>
@@ -90,7 +90,7 @@
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9" font-weight="400" text-anchor="end" x="966" y="306">5V GND DI</text>
 <path d="M886 339 L886 386 L1186 386 L1186 368" fill="none" stroke="#e5484d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 <path d="M902 341 L902 378 L1174 378 L1174 368" fill="none" stroke="#8b93a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="400">bijvoeding — zelfde klem, verre eind van de streng</text>
+<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="400">bijvoeding — na de 3 A-zekering, naar het verre eind</text>
 <text fill="#45d7e0" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="600" text-anchor="end" x="838" y="426">OUT 3</text>
 <text fill="#e5484d" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="447.5">+</text>
 <text fill="#8b93a1" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="460.5">−</text>
@@ -112,7 +112,7 @@
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9" font-weight="400" text-anchor="end" x="966" y="422">5V GND DI</text>
 <path d="M886 455 L886 502 L1186 502 L1186 484" fill="none" stroke="#e5484d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 <path d="M902 457 L902 494 L1174 494 L1174 484" fill="none" stroke="#8b93a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="516">bijvoeding — zelfde klem, verre eind van de streng</text>
+<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="516">bijvoeding — na de 3 A-zekering, naar het verre eind</text>
 <text fill="#45d7e0" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="600" text-anchor="end" x="838" y="542">OUT 4</text>
 <text fill="#e5484d" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="563.5">+</text>
 <text fill="#8b93a1" font-family="Roboto Mono, monospace" font-size="10" font-weight="600" text-anchor="end" x="838" y="576.5">−</text>
@@ -134,7 +134,7 @@
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9" font-weight="400" text-anchor="end" x="966" y="538">5V GND DI</text>
 <path d="M886 571 L886 618 L1186 618 L1186 600" fill="none" stroke="#e5484d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 <path d="M902 573 L902 610 L1174 610 L1174 600" fill="none" stroke="#8b93a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="632">bijvoeding — zelfde klem, verre eind van de streng</text>
+<text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="400" text-anchor="middle" x="1030" y="632">bijvoeding — na de 3 A-zekering, naar het verre eind</text>
 <text fill="rgba(233,238,245,.46)" font-family="Roboto Mono, monospace" font-size="10" font-weight="400" text-anchor="middle" x="1030" y="148">per zijde: 4-aderig 0,75 mm² — V+ · GND · data · reserve</text>
 <path d="M330 388 L370 388 L370 704 L880 704 L880 668 L896 668" fill="none" stroke="#57a83d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>
 <path d="M330 388 L370 388 L370 704 L880 704 L880 668 L896 668" fill="none" stroke="#ffb545" stroke-dasharray="6 10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>

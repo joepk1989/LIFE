@@ -2,7 +2,7 @@
 
 This folder is for the frame's WLED configuration, exported from the real controller: `cfg.json` (every setting — LED outputs, brightness limiter, network, hostname) and `presets.json` (the saved looks and playlists).
 
-It is empty on purpose. A configuration is only worth keeping once it has been tested on the frame, so nothing here is written by hand. Export the files once the bench test in the [build manual](../docs/build-manual.md) passes (§ 08, step 10), and again whenever you change a setting or a preset you want to keep.
+It is empty on purpose. A configuration is only worth keeping once it has been tested on the frame, so nothing here is written by hand. Export the files once the bench test in the [build manual](../docs/build-manual.md) passes (§ 08, step 11), and again whenever you change a setting or a preset you want to keep.
 
 Checked against the WLED 16.0.1 source; the menu names below are from that version.
 
@@ -46,6 +46,6 @@ curl -F "data=@presets.json;filename=/presets.json" http://life-frame.local/uplo
 
 ## On a new or reflashed board
 
-The restored `cfg.json` brings the Ethernet type with it, but a freshly flashed board cannot use Ethernet until that setting is there. So: flash the **ESP32 Ethernet** build, join the `WLED-AP` hotspot once (§ 08, step 08), restore `cfg.json` from there, and let it restart onto the cable. Then restore `presets.json`.
+The restored `cfg.json` brings the Ethernet type with it, but a freshly flashed board cannot use Ethernet until that setting is there. So: flash the **ESP32 Ethernet** build, join the `WLED-AP` hotspot once (§ 08, step 05), restore `cfg.json` from there, and let it restart onto the cable. Then restore `presets.json`.
 
 `cfg.json` describes Build A or Build B, not both: the LED outputs, pixel counts, LED type and brightness limiter differ (§ 09). If both builds ever exist, keep one export per build, for example in `build-a/` and `build-b/`.
