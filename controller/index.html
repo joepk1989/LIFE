@@ -317,6 +317,15 @@
 
       <div class="pane" id="pane-device" hidden>
         <div class="card">
+          <div class="card-head"><h2>Public mode</h2><span class="card-sub">max 3 flashes / s</span></div>
+          <label class="switch-row" for="publicToggle">
+            <span>Limit flashing</span>
+            <span class="switch"><input type="checkbox" id="publicToggle"><span class="switch-track"></span></span>
+          </label>
+          <p class="react-note">For a room people walk into unwarned. Slows Flash, Comet, Sparkle and React to calmer rates; fast flashing can trigger seizures in photosensitive people. It lowers that risk, it does not remove it, and it cannot hold back other apps that talk to WLED.</p>
+          <p class="react-note" id="publicNote" hidden>Locked on by the bridge (<code>--public</code>).</p>
+        </div>
+        <div class="card">
           <div class="status"><span class="dot"></span><span id="devStatus">Not linked — the live link needs this page served by bridge.py over http.</span></div>
           <div class="field">
             <label for="hostName">Controller hostname</label>

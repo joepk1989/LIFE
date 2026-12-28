@@ -30,7 +30,8 @@
     brightness:82, speed:30, sat:100, power:true,
     // the build: 24 V FCOB WS2814 at 14 px/m over 150 cm sides
     perSide:21, density:14, sideCm:150, cob:true,
-    host:'life-frame.local', scenes:null, ledsPerM:784, diffuse:true, layout:'square', view:'2d'
+    host:'life-frame.local', scenes:null, ledsPerM:784, diffuse:true, layout:'square', view:'2d',
+    publicMode:false                         // not part of a scene: recalling one must not lift it
   };
 
   // Everything a saved scene restores. 'sat' is the colour<->white wash and
@@ -248,7 +249,10 @@
   var scanPos = 0, flashPhase = 0;
   // 0.4 Hz at rest up to 12 Hz flat out — club strobe range. Above about 3 Hz
   // this is in seizure-risk territory, which the panel says out loud.
-  function flashHz(){ return 0.4 + (state.speed/100) * 11.6; }
+  // Public mode squeezes the whole slider into 0.4-2.9 Hz instead of cutting it
+  // off: a little under three a second, so frame timing never tips it over.
+  var PUBLIC_HZ = 2.9;
+  function flashHz(){ return 0.4 + (state.speed/100) * ((state.publicMode ? PUBLIC_HZ : 12) - 0.4); }
 
   function spawnSparks(n){
     for(var i=0;i<n;i++){
@@ -263,13 +267,20 @@
     if(!state.power || REDUCED) return;
     if(state.motion==='sweep'){ phase = (phase + dt*sp*0.00018) % 1; }
     else if(state.motion==='pulse'){ pulsePhase += dt*0.001*(0.3 + sp*2.4); }
-    else if(state.motion==='comet'){ cometPos = (cometPos + dt*(0.02 + sp*0.55)) % LEDS; }
+    else if(state.motion==='comet'){ 
+      var step = dt*(0.02 + sp*0.55);
+      // at most one lap a second in public mode, or the head passes a pixel as a strobe
+      if(state.publicMode) step = Math.min(step, dt*0.001*LEDS);
+      cometPos = (cometPos + step) % LEDS;
+    }
     else if(state.motion==='scan'){ scanPos = (scanPos + dt*(0.00008 + sp*0.0009)) % 1; }
     else if(state.motion==='flash'){
       flashPhase = (flashPhase + dt*0.001*flashHz()) % 1;
     }
     else if(state.motion==='sparkle'){
       var rate = (0.4 + amt*7) * (0.35 + sp*1.6) * (dt/16.67);
+      // public mode: a pixel sparks a little over once a second on average, not many times
+      if(state.publicMode) rate = Math.min(rate, 0.02*LEDS*(dt/16.67));
       var whole = Math.floor(rate);
       if(Math.random() < rate - whole) whole++;
       spawnSparks(whole);
@@ -513,6 +524,7 @@
 
   // ---------- react ----------
   var micActive=false, analyser=null, audioCtx=null, dataArr=null;
+  var prevAvg = 0, sparkWait = 0;
   function updateReact(dt){
     if(state.mode!=='react'){ return; }
     var levels = [];
@@ -534,8 +546,19 @@
     var avg = 0;
     for(var m=0;m<levels.length;m++){ avg += levels[m]; bars[m].style.height = Math.max(6, levels[m]*100).toFixed(0) + '%'; }
     avg /= levels.length;
-    reactLevel = reactLevel*0.7 + avg*0.3;
-    if(reactLevel - prevLevel > 0.055 && state.power) spawnSparks(2 + Math.round(state.amount/100*10));
+    sparkWait = Math.max(0, sparkWait - dt);
+    if(state.publicMode){
+      // Follow the loudness of the room, not the beat: a fast beat at full swing
+      // is a strobe. The sparks still answer it, on a few pixels, twice a second.
+      reactLevel += (avg - reactLevel) * (1 - Math.exp(-dt/400));
+      if(avg - prevAvg > 0.04 && state.power && !sparkWait){
+        spawnSparks(2 + Math.round(state.amount/100*10)); sparkWait = 500;
+      }
+    } else {
+      reactLevel = reactLevel*0.7 + avg*0.3;
+      if(reactLevel - prevLevel > 0.055 && state.power) spawnSparks(2 + Math.round(state.amount/100*10));
+    }
+    prevAvg = avg;
     prevLevel = reactLevel;
   }
 
@@ -593,7 +616,9 @@
     satVal.textContent = Math.round(state.sat) + '%';
     spectrumToggle.checked = state.spectrum;
     powerBtn.setAttribute('aria-pressed', state.power ? 'true':'false');
-    if(state.motion==='flash' && flashHz() > 3){
+    if(state.motion==='flash' && state.publicMode){
+      motionNote.textContent = MOTION_NOTES.flash + ' Public mode keeps it at 3 flashes a second or less.';
+    } else if(state.motion==='flash' && flashHz() > 3){
       motionNote.innerHTML = MOTION_NOTES.flash
         + ' <b>' + flashHz().toFixed(1) + ' Hz is above the 3-per-second guidance</b> — the band that can'
         + ' trigger seizures in photosensitive people, worst around 15–20 Hz. Fine for a club with a sign'
@@ -616,6 +641,12 @@
 
   // The state WLED actually understands. Factored out so the panel you read and
   // the bytes that go down the wire can never describe two different frames.
+  // WLED's strobe repeats every (255 - speed)*20 + 48 ms, so our rate can be
+  // asked for exactly. Rounded down: never faster than what the panel says.
+  function wledSpeed(){
+    if(state.motion !== 'flash') return Math.round(state.speed/100*255);
+    return Math.max(0, Math.min(255, Math.floor(255 - (1000/flashHz() - 48)/20)));
+  }
   function wledState(){
     var cols = washedStops().slice(0,3).map(hexToRgb);
     while(cols.length<3) cols.push([0,0,0]);
@@ -634,7 +665,7 @@
           id:i,                            // where a side starts and stops is wiring, not a look
           col: cols,
           fx: FX_INDEX[state.motion],
-          sx: Math.round(state.speed/100*255),
+          sx: wledSpeed(),
           ix: Math.round(state.amount/100*255),
           pal: ownColours ? 4 : 0
         };
@@ -761,6 +792,7 @@
   var stripPreset=$('stripPreset'), sideCmEl=$('sideCm'), perSideEl=$('perSide'), cobToggle=$('cobToggle');
   var totalPx=$('totalPx'), pitchPx=$('pitchPx'), ledCount=$('ledCount'), ledsPer=$('ledsPer');
   var diffuseToggle=$('diffuseToggle');
+  var publicToggle=$('publicToggle'), publicNote=$('publicNote');
   var hostName=$('hostName'), hostEcho=$('hostEcho');
   var liveCard=$('liveCard'), liveOn=$('liveOn'), liveStreamEl=$('liveStream'),
       liveWled=$('liveWled'), liveRate=$('liveRate'), liveLeds=$('liveLeds'),
@@ -893,6 +925,7 @@
   });
   cobToggle.addEventListener('change', pushFrameSetup);
   diffuseToggle.addEventListener('change', pushFrameSetup);
+  publicToggle.addEventListener('change', function(){ state.publicMode = publicToggle.checked; syncUI(); });
 
   // ---------- the live link ----------
   // Only ever attempted over plain http, and that guard is the whole design.
@@ -903,7 +936,7 @@
   // Served by bridge.py on your own machine, the same page grows a live link.
   var bridge = { up:false, on:false, stream:false, busy:false,
                  last:0, sent:0, err:0, mark:0, count:0,
-                 host:'', link:false, fail:false, asking:false, px:0, ver:'' };
+                 host:'', link:false, fail:false, asking:false, px:0, ver:'', locked:false };
   var SIDE_NAMES = ['top','right','bottom','left'];
 
   function liveInit(){
@@ -914,6 +947,7 @@
         if(!j || !j.bridge) return;
         bridge.up = true;
         bridge.host = j.wled || 'the controller';
+        if(j.public){ bridge.locked = true; state.publicMode = true; syncUI(); }   // bridge.py --public
         liveCard.hidden = false;
         if(!hostName.value && j.wled) { hostName.value = j.wled; hostEcho.textContent = j.wled; }
         liveLink(!j.offline);
@@ -1127,6 +1161,9 @@
     ledsPer.textContent = state.ledsPerM ? Math.round(totalLeds/LEDS) : '—';
     cobToggle.checked = state.cob;
     diffuseToggle.checked = state.diffuse;
+    publicToggle.checked = state.publicMode;
+    publicToggle.disabled = bridge.locked;
+    publicNote.hidden = !bridge.locked;
     if(document.activeElement !== sideCmEl) sideCmEl.value = state.sideCm;
     if(document.activeElement !== perSideEl) perSideEl.value = state.perSide;
     stripPreset.value = (state.density||0) + ':' + (state.ledsPerM||0);

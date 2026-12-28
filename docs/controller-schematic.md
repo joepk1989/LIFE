@@ -5,7 +5,7 @@
 One **state object**. One **animation loop**. One **array of pixel colours**. Two renderers that read it and disagree about nothing. Everything else in the code is detail hanging off those four things.
 
 - Folder: [`controller/`](../controller/)
-- The program: `app.js` · 3,415 lines
+- The program: `app.js` · 3,452 lines
 - Data and library: 1.1 MB, in `data/` and `vendor/`
 - Build step: none
 - Network calls: zero
@@ -18,7 +18,7 @@ Five files of data and one library carry about 85% of the weight, and they sit a
 | --- | --- | --- |
 | `index.html` | the markup: top bar, preview, cards, HUD, menu drawer | 19 KB |
 | `style.css` | every style | 26 KB |
-| `app.js` | the program — everything described below | 151 KB |
+| `app.js` | the program — everything described below | 154 KB |
 | `vendor/three.min.js` | **three.js r128**, MIT | 589 KB |
 | `data/wall.js` | the **wall photograph**, the concrete in the 3D room | 246 KB |
 | `data/pose.js` | the **pose artwork** in the flat preview | 161 KB |

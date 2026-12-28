@@ -8,7 +8,7 @@ http:// device on your network (the browser forbids it), so it stays a
 simulator. Served by this script over plain http, the page finds the API below
 (it asks /api/hello on load) and its Device pane grows a Live card:
 
-    GET  /api/hello   {"bridge": true, "wled": host, "offline": bool}
+    GET  /api/hello   {"bridge": true, "wled": host, "offline": bool, "public": bool}
     GET  /api/info    the controller's /json/info, passed through
     POST /api/state   a WLED state (JSON), passed through to /json/state
     POST /api/pixels  raw RGB bytes, 3 per pixel, sent on to the frame over DDP
@@ -26,6 +26,8 @@ import ipaddress
 import json
 import os
 import sys
+import threading
+import time
 import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -34,6 +36,9 @@ from wled import WLED, WLEDError
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTROLLER = os.path.normpath(os.path.join(HERE, "..", "controller"))
 MAX_BODY = 1 << 20
+FX_STROBE = 23
+STROBE_MAX_SPEED = 240       # WLED's Strobe at this speed is 2.9 flashes a second
+CLOCK_EVERY = 600            # seconds between telling WLED the time
 STATE_KEYS = ("on", "bri", "transition", "seg")      # what the page sends; no reboot, no presets
 LOCAL_NAMES = (".local", ".lan", ".home", ".localdomain", ".internal", ".home.arpa", ".fritz.box")
 
@@ -55,8 +60,28 @@ def is_local_name(host_header):
         return bool(name) and ("." not in name or name.endswith(LOCAL_NAMES))
 
 
+def calm(state):
+    """Hold WLED's strobe at 3 flashes a second or less, whatever the page asked."""
+    seg = state.get("seg")
+    for s in seg if isinstance(seg, list) else [seg]:
+        if isinstance(s, dict) and s.get("fx") == FX_STROBE:
+            speed = s.get("sx")
+            s["sx"] = min(speed, STROBE_MAX_SPEED) if isinstance(speed, int) else 0
+
+
+def keep_clock(wled):
+    """Tell WLED the time now and then, so its schedule also runs without internet."""
+    while True:
+        try:
+            wled.set_time()
+            time.sleep(CLOCK_EVERY)
+        except WLEDError:
+            time.sleep(30)                   # not there yet; try again soon
+
+
 class Handler(SimpleHTTPRequestHandler):
     wled = None                     # set in main()
+    public = False                  # --public
     timeout = 10                    # seconds; a stalled client may not hold a thread
 
     def _json(self, code, obj):
@@ -103,7 +128,8 @@ class Handler(SimpleHTTPRequestHandler):
                 offline = False
             except WLEDError:
                 offline = True
-            return self._json(200, {"bridge": True, "wled": self.wled.host, "offline": offline})
+            return self._json(200, {"bridge": True, "wled": self.wled.host, "offline": offline,
+                                    "public": self.public})
         if path == "/api/info":
             try:
                 return self._json(200, self.wled.info())
@@ -130,6 +156,8 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(state, dict):
                 return self._json(400, {"error": "expected a JSON object"})
             state = {k: v for k, v in state.items() if k in STATE_KEYS}
+            if self.public:
+                calm(state)
             try:
                 return self._json(200, self.wled.set_state(state))
             except WLEDError as e:
@@ -156,15 +184,22 @@ def main(argv=None):
     p.add_argument("--host", default="life-frame.local", help="the WLED controller (default %(default)s)")
     p.add_argument("--port", type=int, default=8080)
     p.add_argument("--bind", default="0.0.0.0", help="address to listen on (default: every interface)")
+    p.add_argument("--public", action="store_true",
+                   help="lock the page in public mode: no more than 3 flashes a second")
+    p.add_argument("--check", action="store_true", help="only check the options and the files, then stop")
     a = p.parse_args(argv)
 
     if not os.path.isfile(os.path.join(CONTROLLER, "index.html")):
         print("error: controller not found at %s" % CONTROLLER, file=sys.stderr)
         return 1
+    if a.check:
+        return 0
     Handler.wled = WLED(a.host)
+    Handler.public = a.public
     handler = functools.partial(Handler, directory=CONTROLLER)
     server = ThreadingHTTPServer((a.bind, a.port), handler)
     print("Serving %s on http://%s:%d/ -> WLED at %s" % (CONTROLLER, a.bind, a.port, a.host))
+    threading.Thread(target=keep_clock, args=(Handler.wled,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
