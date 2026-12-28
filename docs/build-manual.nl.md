@@ -489,13 +489,15 @@ Meerdere hiervan verschillen tussen de twee builds, en de verkeerde set invoeren
 
 ### 10 · De kant van de Pi
 
-Vier bestanden in [`pi/`](../pi/), geen afhankelijkheden buiten de standaardbibliotheek — op een verse Pi OS hoef je niets te installeren. Ze zijn nog niet tegen de echte controller gedraaid; zie [`pi/README.md`](../pi/README.md).
+Vijf Python-bestanden in [`pi/`](../pi/), geen afhankelijkheden buiten de standaardbibliotheek — op een verse Pi OS hoef je niets te installeren. Ze zijn nog niet tegen de echte controller gedraaid; zie [`pi/README.md`](../pi/README.md).
 
 `wled.py` — de client voor de JSON-API — info en status uitlezen, status toepassen, effecten op naam opzoeken
 
 `frame.py` — het frame als vier benoemde zijden, met de moods uit de app en een kleurverloop; tevens een CLI
 
 `test_link.py` — jouw stap 4.3 — vier controles, daarna licht elke zijde om de beurt op zodat je het met eigen ogen kunt bevestigen
+
+`presets.py` — zet tien vaste looks in WLED, stelt in welke na het inschakelen verschijnt, en stelt een dagelijkse aan- en uittijd in
 
 `bridge.py` — serveert de controller-app op je netwerk via gewone http en geeft het Device-paneel een live verbinding: hij geeft statussen door aan WLED en stuurt de pixels van de pagina via DDP
 
@@ -509,6 +511,13 @@ Vier bestanden in [`pi/`](../pi/), geen afhankelijkheden buiten de standaardbibl
     python3 frame.py --mood golden --bri 70
     python3 frame.py --sweep 8
     python3 frame.py --off
+
+    # tien vaste looks in de controller, en aan en uit op de klok
+    python3 presets.py --write
+    python3 presets.py --schedule 17:00-23:00
+
+    # op de Pi: bridge.py vanzelf laten starten, met flitsen begrensd op 3 per seconde
+    ./install-service.sh --host life-frame.local --public
 
 > **Eén getal bepaalt dit allemaal** **`PIXELS_PER_SIDE = 135` bovenin `frame.py`.** Dat is Build A, en `test_link.py` volgt dat nu in plaats van een eigen kopie bij te houden. Controleer het tegen de LED’s die je geteld hebt vóórdat je `--setup` draait: klopt het niet, dan krijgt de controller stilzwijgend het verkeerde aantal pixels te horen. Overstappen naar Build B is die ene regel, gewijzigd in 21.
 

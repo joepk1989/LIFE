@@ -81,6 +81,31 @@ class WLED:
         """POST /json/state -- apply a (partial) state, e.g. {"on": False}."""
         return self._request("/json/state", state)
 
+    def presets(self):
+        """GET /presets.json -- the stored presets, {"1": {"n": name, ...}}."""
+        return self._request("/presets.json")
+
+    def config(self):
+        """GET /json/cfg -- the settings (WLED leaves passwords out)."""
+        return self._request("/json/cfg")
+
+    def set_config(self, cfg):
+        """POST /json/cfg -- change and save only the settings that are in `cfg`."""
+        return self._request("/json/cfg", cfg)
+
+    def set_time(self):
+        """Give WLED this machine's clock; it needs one to run a schedule.
+
+        WLED prefers internet time when it has it. Without internet this is its
+        only clock, and it is gone after a power cut. Returns False when our own
+        clock is clearly not set either (a Pi without internet starts in the past).
+        """
+        now = int(time.time())
+        if now < 1735689600:                 # before 2025
+            return False
+        self.set_state({"time": now})
+        return True
+
     def effects(self):
         """The effect names, in WLED's numbering (index = effect id)."""
         if self._effects is None:

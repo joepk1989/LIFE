@@ -4,6 +4,8 @@ This folder is for the frame's WLED configuration, exported from the real contro
 
 It is empty on purpose. A configuration is only worth keeping once it has been tested on the frame, so nothing here is written by hand. Export the files once the bench test in the [build manual](../docs/build-manual.md) passes (§ 08, step 11), and again whenever you change a setting or a preset you want to keep.
 
+A starting set of presets does not have to come from a file: [`pi/presets.py`](../pi/README.md) writes ten into the controller itself. Export them here once you are happy with them.
+
 Checked against the WLED 16.0.1 source; the menu names below are from that version.
 
 ## Export

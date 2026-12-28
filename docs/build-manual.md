@@ -489,13 +489,15 @@ Several of these differ between the two builds, and getting the wrong set in is 
 
 ### 10 · The Pi side
 
-Four files in [`pi/`](../pi/), no dependencies beyond the standard library — nothing to install on a fresh Pi OS. They have not been run against the real controller yet; see [`pi/README.md`](../pi/README.md).
+Five Python files in [`pi/`](../pi/), no dependencies beyond the standard library — nothing to install on a fresh Pi OS. They have not been run against the real controller yet; see [`pi/README.md`](../pi/README.md).
 
 `wled.py` — the JSON API client — read info and state, apply state, look effects up by name
 
 `frame.py` — the frame as four named sides, with the app's moods and a hue sweep; also a CLI
 
 `test_link.py` — your Step 4.3 — four checks, then lights each side in turn so you can confirm by eye
+
+`presets.py` — writes ten fixed looks into WLED, sets the one that comes up at power-up, and sets a daily on and off time
 
 `bridge.py` — serves the controller app on your network over plain http and gives its Device pane a live link: it passes states on to WLED and streams the page's pixels over DDP
 
@@ -509,6 +511,13 @@ Four files in [`pi/`](../pi/), no dependencies beyond the standard library — n
     python3 frame.py --mood golden --bri 70
     python3 frame.py --sweep 8
     python3 frame.py --off
+
+    # ten fixed looks in the controller, and on and off by the clock
+    python3 presets.py --write
+    python3 presets.py --schedule 17:00-23:00
+
+    # on the Pi: start bridge.py by itself, with flashing limited to 3 a second
+    ./install-service.sh --host life-frame.local --public
 
 > **One number decides all of this** **`PIXELS_PER_SIDE = 135` near the top of `frame.py`.** That is Build A, and `test_link.py` now follows it rather than keeping its own copy. Confirm it against the LEDs you counted before you run `--setup`: get it wrong and the controller is told to address the wrong number of pixels, silently. Moving to Build B is that one line, changed to 21.
 
