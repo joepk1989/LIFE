@@ -5,7 +5,7 @@
 One **state object**. One **animation loop**. One **array of pixel colours**. Two renderers that read it and disagree about nothing. Everything else in the code is detail hanging off those four things.
 
 - Folder: [`controller/`](../controller/)
-- The program: `app.js` · 3,345 lines
+- The program: `app.js` · 3,415 lines
 - Data and library: 1.1 MB, in `data/` and `vendor/`
 - Build step: none
 - Network calls: zero
@@ -16,9 +16,9 @@ Five files of data and one library carry about 85% of the weight, and they sit a
 
 | File | What it holds | Size |
 | --- | --- | --- |
-| `index.html` | the markup: top bar, preview, cards, HUD, menu drawer | 18 KB |
+| `index.html` | the markup: top bar, preview, cards, HUD, menu drawer | 19 KB |
 | `style.css` | every style | 26 KB |
-| `app.js` | the program — everything described below | 148 KB |
+| `app.js` | the program — everything described below | 151 KB |
 | `vendor/three.min.js` | **three.js r128**, MIT | 589 KB |
 | `data/wall.js` | the **wall photograph**, the concrete in the 3D room | 246 KB |
 | `data/pose.js` | the **pose artwork** in the flat preview | 161 KB |
@@ -26,7 +26,7 @@ Five files of data and one library carry about 85% of the weight, and they sit a
 | `data/low-poly-kit.js` | the **low-poly kit**: trees, bushes, grass, rocks | 36 KB |
 | `data/figure.js` | the **poser mesh** standing in the 3D frame | 13 KB |
 
-The data files are plain scripts that each add one entry to a global `LIFE_DATA` object, and `index.html` loads them before `app.js`. They are scripts rather than `.png`, `.jpg` or `.json` files because a page opened straight from disk cannot `fetch()` anything; a script tag still works there. `assets/` holds the pose artwork and the wall photograph as ordinary image files, for looking at — the app itself reads them from `data/`.
+The data files are plain scripts that each add one entry to a global `LIFE_DATA` object, and `index.html` loads them before `app.js`. They are scripts rather than `.png`, `.jpg` or `.json` files because a page opened straight from disk cannot `fetch()` anything; a script tag still works there. `assets/` holds the pose artwork and the wall photograph as ordinary image files, for looking at — the app itself reads them from `data/`. `assets/fonts/` holds Roboto and Roboto Mono (SIL Open Font License), so the page needs no internet.
 
 ## Every frame, in order
 

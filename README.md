@@ -35,7 +35,7 @@ controller/
 ├── app.js            the program
 ├── vendor/           three.js r128 (MIT)
 ├── data/             pose artwork, wall photo, frame module, low-poly kit, poser mesh
-└── assets/           the pose artwork and wall photo as plain image files
+└── assets/           the pose artwork and wall photo as plain image files, and the fonts
 ```
 
 ### Pi scripts
