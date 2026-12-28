@@ -5,7 +5,7 @@
 The strip is mounted, the supply is on the shelf and the controller is on its way from China. Everything below is shelf stock at Conrad, TinyTronics or a local automotive shop — none of it has a lead time. The bench test needs part of it: see the bottom of this page.
 
 - 3 already owned
-- 20 to buy
+- 20 to buy, plus 8 optional
 - 0 with a lead time
 
 ## In the workshop
@@ -78,6 +78,27 @@ The strip is mounted, the supply is on the shelf and the controller is on its wa
   Check which connector your v3 board carries before you buy — the QuinLED docs list it per revision. Needed once, to put WLED on it.
 - [ ] **Multimeter** — `with continuity beep · × 1`  
   Skip it if you own one. Steps 04, 07 and 10 of the build cannot be done without.
+
+## Optional — handy to have
+
+*not needed to make it work; not counted above*
+
+- [ ] **Feet or a wall fixing** — `depends on the frame · × 1 set`  
+  People step into this frame and lean on it. Decide this first (build manual, § 16): it also settles where the box sits and how much cable you need.
+- [ ] **IEC C14 inlet with fuse *and* two-pole switch** — `instead of the plain inlet · × 1`  
+  Switches live and neutral together, so it does not matter which way round the plug sits. Choose before you buy the plain one, the cut-out differs. Working in the box still means: plug out.
+- [ ] **Small travel router** — `with a LAN port · × 1`  
+  The controller hangs on a network cable. At a venue without a router this is what lets your phone reach it.
+- [ ] **Milky diffuser covers for the profiles** — `to fit your profile · × 4 × 150 cm`  
+  At 90 LEDs a metre you see separate dots up close and in photos. Check first whether your profiles already have one.
+- [ ] **Push button** — `momentary, normally open · × 1`  
+  Next look, or on and off, without a phone. It needs a free input: see the v3 pinout, then set its GPIO under *Config → LED & Hardware*.
+- [ ] **Thermometer for the box** — `standalone, with a probe on a lead · × 1`  
+  For the first evenings it runs unattended. The standard WLED build does not read a temperature sensor.
+- [ ] **Spares and labels** — `fuses, connectors, cable labels · × 1 set`  
+  Two of every fuse, and a label at both ends of every cable.
+- [ ] **Cable ramp or mat** — `as long as the walkway · × 1`  
+  Wherever people cross the mains lead.
 
 > ## What the bench test needs
 >

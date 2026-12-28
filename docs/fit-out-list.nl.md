@@ -5,7 +5,7 @@
 De strip zit in het profiel, de voeding ligt op de plank en de controller is onderweg uit China. Alles hieronder is voorraad bij Conrad, TinyTronics of een lokale auto-onderdelenzaak — niets ervan heeft levertijd. Voor de test op de werkbank heb je een deel ervan nodig: zie onderaan deze pagina.
 
 - 3 al in bezit
-- 20 te kopen
+- 20 te kopen, plus 8 optioneel
 - 0 met levertijd
 
 ## In de werkplaats
@@ -78,6 +78,27 @@ De strip zit in het profiel, de voeding ligt op de plank en de controller is ond
   Kijk eerst welke connector jouw v3-board heeft — de QuinLED-documentatie vermeldt dat per revisie. Eén keer nodig, om WLED erop te zetten.
 - [ ] **Multimeter** — `met doorgangspieper · × 1`  
   Sla over als je er een hebt. De stappen 04, 07 en 10 van de bouw kunnen niet zonder.
+
+## Optioneel — handig om te hebben
+
+*niet nodig om hem te laten werken; hierboven niet meegeteld*
+
+- [ ] **Voeten of een wandbevestiging** — `hangt van het frame af · × 1 set`  
+  Mensen stappen in dit frame en leunen ertegen. Beslis dit eerst (bouwhandleiding, § 16): het bepaalt ook waar de kast komt en hoeveel kabel je nodig hebt.
+- [ ] **IEC C14-inlaat met zekering *én* tweepolige schakelaar** — `in plaats van de gewone inlaat · × 1`  
+  Schakelt fase en nul tegelijk, dus het maakt niet uit hoe de stekker zit. Kies voordat je de gewone koopt, het gat in de kast is anders. Voor werk in de kast blijft gelden: stekker eruit.
+- [ ] **Kleine reisrouter** — `met LAN-poort · × 1`  
+  De controller hangt aan een netwerkkabel. Op een locatie zonder router kan je telefoon hem hiermee bereiken.
+- [ ] **Melkwitte afdekking voor de profielen** — `passend op je profiel · × 4 × 150 cm`  
+  Bij 90 LED's per meter zie je van dichtbij en op foto's losse puntjes. Kijk eerst of je profielen er al een hebben.
+- [ ] **Drukknop** — `maakcontact · × 1`  
+  Volgende look, of aan en uit, zonder telefoon. Hij heeft een vrije ingang nodig: zie de v3-pinout, en stel dan zijn GPIO in onder *Config → LED & Hardware*.
+- [ ] **Thermometer voor de kast** — `los, met een voeler aan een draad · × 1`  
+  Voor de eerste avonden dat hij onbeheerd aanstaat. De standaardversie van WLED leest geen temperatuursensor uit.
+- [ ] **Reserve en labels** — `zekeringen, connectoren, kabellabels · × 1 set`  
+  Twee van elke zekering, en een label aan beide einden van elke kabel.
+- [ ] **Kabelbrug of mat** — `zo lang als het looppad · × 1`  
+  Overal waar mensen over het netsnoer lopen.
 
 > ## Wat de test op de werkbank nodig heeft
 >
