@@ -18,15 +18,18 @@ the last packet (the realtime timeout), so a crashed script leaves the frame
 running, not dark.
 """
 
+import http.client
 import json
 import socket
-import urllib.error
+import threading
+import time
 import urllib.request
 
 DDP_PORT = 4048
 DDP_MAX_DATA = 1440          # bytes per packet: 480 RGB pixels, WLED's own limit
 _DDP_TYPE_RGB24 = 0x0B       # RGB, 8 bits a channel
 _DDP_DEST_DISPLAY = 1
+_DDP_LOOKUP_EVERY = 60       # seconds; the router may hand out a new address
 
 
 class WLEDError(Exception):
@@ -39,7 +42,10 @@ class WLED:
         self.timeout = timeout
         self._effects = None
         self._ddp_sock = None
+        self._ddp_addr = None
+        self._ddp_looked_up = 0.0
         self._ddp_seq = 0
+        self._ddp_lock = threading.Lock()    # bridge.py sends from several threads
 
     # ---- JSON API -------------------------------------------------------
 
@@ -55,7 +61,8 @@ class WLED:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 raw = r.read()
-        except (urllib.error.URLError, OSError) as e:
+        except (OSError, http.client.HTTPException) as e:    # URLError is an OSError
+            self._ddp_addr = None            # look the name up again before streaming on
             raise WLEDError("%s: %s" % (url, e)) from e
         try:
             return json.loads(raw.decode("utf-8")) if raw else {}
@@ -94,12 +101,22 @@ class WLED:
         """Send raw RGB bytes (r, g, b per pixel) starting at pixel `offset`.
 
         Splits into packets of at most 1440 bytes and sets the push flag on the
-        last one, so WLED shows the whole frame at once.
+        last one, so WLED shows the whole frame at once. Raises OSError when the
+        name does not resolve. UDP has no reply, so a send that works does not
+        prove that anything arrived; info() does.
         """
         rgb = bytes(rgb)
+        with self._ddp_lock:
+            self._send_ddp(rgb, offset)
+
+    def _send_ddp(self, rgb, offset):
+        now = time.monotonic()
+        addr = self._ddp_addr
+        if addr is None or now - self._ddp_looked_up > _DDP_LOOKUP_EVERY:
+            addr = (socket.gethostbyname(self.host), DDP_PORT)
+            self._ddp_addr, self._ddp_looked_up = addr, now
         if self._ddp_sock is None:
             self._ddp_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self._ddp_addr = (socket.gethostbyname(self.host), DDP_PORT)
         self._ddp_seq = self._ddp_seq % 15 + 1           # 1..15, 0 means "unused"
         channel = offset * 3
         for start in range(0, max(len(rgb), 1), DDP_MAX_DATA):
@@ -108,7 +125,7 @@ class WLED:
             flags = 0x40 | (0x01 if last else 0x00)      # version 1, push on the last
             header = bytes([flags, self._ddp_seq, _DDP_TYPE_RGB24, _DDP_DEST_DISPLAY])
             header += (channel + start).to_bytes(4, "big") + len(chunk).to_bytes(2, "big")
-            self._ddp_sock.sendto(header + chunk, self._ddp_addr)
+            self._ddp_sock.sendto(header + chunk, addr)
 
     def close(self):
         if self._ddp_sock is not None:

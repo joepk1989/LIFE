@@ -14,13 +14,19 @@ simulator. Served by this script over plain http, the page finds the API below
     POST /api/pixels  raw RGB bytes, 3 per pixel, sent on to the frame over DDP
 
 Everything else is a file from the controller folder. Standard library only.
+
+There is no password, so the API only answers pages this script served itself:
+a request from another website, or one that reaches us under a public name, is
+refused. Anyone on your own network can still open the page.
 """
 
 import argparse
 import functools
+import ipaddress
 import json
 import os
 import sys
+import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from wled import WLED, WLEDError
@@ -28,10 +34,30 @@ from wled import WLED, WLEDError
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTROLLER = os.path.normpath(os.path.join(HERE, "..", "controller"))
 MAX_BODY = 1 << 20
+STATE_KEYS = ("on", "bri", "transition", "seg")      # what the page sends; no reboot, no presets
+LOCAL_NAMES = (".local", ".lan", ".home", ".localdomain", ".internal", ".home.arpa", ".fritz.box")
+
+
+def is_local_name(host_header):
+    """True for an IP address, a bare hostname or a home-network name.
+
+    Stops DNS rebinding, where a website points its own name at this machine.
+    """
+    try:
+        name = urllib.parse.urlsplit("//" + host_header).hostname or ""
+    except ValueError:
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        name = name.rstrip(".")
+        return bool(name) and ("." not in name or name.endswith(LOCAL_NAMES))
 
 
 class Handler(SimpleHTTPRequestHandler):
     wled = None                     # set in main()
+    timeout = 10                    # seconds; a stalled client may not hold a thread
 
     def _json(self, code, obj):
         body = json.dumps(obj).encode("utf-8")
@@ -43,13 +69,34 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        if n < 0 or n > MAX_BODY:
-            raise ValueError("body too large")
-        return self.rfile.read(n)
+        """The request body, or None after answering with an error."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if 0 <= n <= MAX_BODY:
+            return self.rfile.read(n)
+        self.close_connection = True         # the unread body is still in the pipe
+        if n < 0:
+            self._json(400, {"error": "bad Content-Length"})
+        else:
+            self._json(413, {"error": "body too large"})
+        return None
+
+    def _refused(self):
+        """True after answering 403 to a request that is not from our own page."""
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        if is_local_name(host) and origin in (None, "http://" + host):
+            return False
+        self.close_connection = True
+        self._json(403, {"error": "only pages served by this bridge may use the API"})
+        return True
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path.startswith("/api/") and self._refused():
+            return None
         if path == "/api/hello":
             try:
                 self.wled.info()
@@ -66,15 +113,23 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        try:
-            body = self._body()
-        except ValueError as e:
-            return self._json(413, {"error": str(e)})
+        if self._refused():
+            return None
+        body = self._body()
+        if body is None:
+            return None
+        kind = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        wanted = {"/api/state": "application/json", "/api/pixels": "application/octet-stream"}.get(path)
+        if wanted and kind != wanted:
+            return self._json(415, {"error": "expected " + wanted})
         if path == "/api/state":
             try:
                 state = json.loads(body.decode("utf-8"))
             except ValueError:
                 return self._json(400, {"error": "not JSON"})
+            if not isinstance(state, dict):
+                return self._json(400, {"error": "expected a JSON object"})
+            state = {k: v for k, v in state.items() if k in STATE_KEYS}
             try:
                 return self._json(200, self.wled.set_state(state))
             except WLEDError as e:
@@ -92,7 +147,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self._json(404, {"error": "unknown endpoint"})
 
     def log_message(self, fmt, *args):
-        if "/api/pixels" not in (args[0] if args else ""):   # 30 a second is noise
+        if "/api/pixels" not in str(args[0] if args else ""):   # 30 a second is noise
             super().log_message(fmt, *args)
 
 

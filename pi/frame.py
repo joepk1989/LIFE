@@ -1,6 +1,6 @@
 """The frame as four named sides, with the controller app's moods and a hue sweep.
 
-    python3 frame.py --host life-frame.local --setup     # once, after wiring
+    python3 frame.py --host life-frame.local --setup     # after wiring
     python3 frame.py --mood golden --bri 70
     python3 frame.py --sweep 8
     python3 frame.py --off
@@ -62,8 +62,21 @@ def pct_to_bri(pct):
     return max(0, min(255, round(pct / 100 * 255)))
 
 
+def light(bri=None):
+    """The on/bri part of a state. Brightness 0 has to be sent as "off": WLED reads
+    on + bri 0 as a toggle and comes back at its previous brightness."""
+    if bri is None:
+        return {"on": True}
+    b = pct_to_bri(bri)
+    return {"on": True, "bri": b} if b else {"on": False}
+
+
 def setup(w, per_side=PIXELS_PER_SIDE):
-    """Write the four-side segment layout into the controller, and remove extras."""
+    """Write the four-side segment layout into the controller, and remove extras.
+
+    This changes the live state only. To keep the sides through a power cut, tick
+    "Make a segment for each output" in WLED's LED settings (build manual, § 08).
+    """
     segs = segments(per_side)
     segs += [{"id": i, "stop": 0} for i in range(4, 16)]   # stop 0 deletes a segment
     return w.set_state({"seg": segs})
@@ -71,20 +84,14 @@ def setup(w, per_side=PIXELS_PER_SIDE):
 
 def side_colour(w, side, rgb, bri=None):
     """Light one side (0..3) in one colour and leave the others as they are."""
-    state = {"on": True, "seg": [{"id": side, "fx": 0, "col": [list(rgb)]}]}
-    if bri is not None:
-        state["bri"] = pct_to_bri(bri)
-    return w.set_state(state)
+    return w.set_state(dict(light(bri), seg=[{"id": side, "fx": 0, "col": [list(rgb)]}]))
 
 
 def mood(w, name, bri=None):
     """Spread a mood's gradient round the frame: each side gets its own colour."""
     stops = MOODS[name]
     segs = [{"id": i, "fx": 0, "col": [sample(stops, (i + 0.5) / 4)]} for i in range(4)]
-    state = {"on": True, "transition": 7, "seg": segs}
-    if bri is not None:
-        state["bri"] = pct_to_bri(bri)
-    return w.set_state(state)
+    return w.set_state(dict(light(bri), transition=7, seg=segs))
 
 
 def sweep(w, seconds, bri=None, rate=10):
@@ -93,8 +100,9 @@ def sweep(w, seconds, bri=None, rate=10):
     Over HTTP, so about ten updates a second at most -- see the DDP note in
     wled.py for anything faster.
     """
-    if bri is not None:
-        w.set_state({"on": True, "bri": pct_to_bri(bri)})
+    w.set_state(light(bri))
+    if bri is not None and not pct_to_bri(bri):
+        return                               # 0 % is off; there is nothing to sweep
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         phase = (end - time.monotonic()) / max(seconds, 0.001)
@@ -102,7 +110,7 @@ def sweep(w, seconds, bri=None, rate=10):
         for i in range(4):
             r, g, b = colorsys.hsv_to_rgb((phase + i / 4) % 1.0, 1.0, 1.0)
             segs.append({"id": i, "fx": 0, "col": [[round(r * 255), round(g * 255), round(b * 255)]]})
-        w.set_state({"on": True, "transition": 0, "seg": segs})
+        w.set_state({"transition": 0, "seg": segs})
         time.sleep(1 / rate)
 
 
@@ -136,7 +144,7 @@ def main(argv=None):
         elif a.sweep:
             sweep(w, a.sweep, a.bri)
         elif a.bri is not None:
-            w.set_state({"on": True, "bri": pct_to_bri(a.bri)})
+            w.set_state(light(a.bri))
         elif not (a.info or a.setup):
             p.print_help()
     except WLEDError as e:

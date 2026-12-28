@@ -57,7 +57,12 @@ def main(argv=None):
         print("   Set the LED outputs in WLED to 4 × %d, or fix PIXELS_PER_SIDE in frame.py." % PIXELS_PER_SIDE)
 
     # 4. the four sides exist as segments
-    seg = [(s.get("start"), s.get("stop")) for s in w.state().get("seg", [])]
+    try:
+        before = w.state()
+    except WLEDError as e:
+        check(4, "four side segments", False, str(e))
+        return 1
+    seg = [(s.get("start"), s.get("stop")) for s in before.get("seg", [])]
     want = [(s["start"], s["stop"]) for s in segments()]
     ok = seg[:4] == want and len(seg) == 4
     passed += check(4, "four side segments", ok, "found %s" % seg)
@@ -66,15 +71,23 @@ def main(argv=None):
 
     if passed == 4 and not a.no_lights:
         print("\nLighting each side in turn -- check it is the side named.")
-        before = w.state()
+        problem = None
         try:
             for i, name in enumerate(SIDES):
                 for j in range(4):
                     side_colour(w, j, (255, 255, 255) if j == i else (0, 0, 0), a.bri)
                 print("   %s" % name)
                 time.sleep(a.hold)
+        except WLEDError as e:
+            problem = "the controller stopped answering: %s" % e
         finally:
-            w.set_state({k: before[k] for k in ("on", "bri", "seg") if k in before})
+            try:
+                w.set_state({k: before[k] for k in ("on", "bri", "seg") if k in before})
+            except WLEDError as e:
+                problem = "could not put the frame back as it was, it may still show the test: %s" % e
+        if problem:
+            print("\nerror: %s" % problem, file=sys.stderr)
+            return 1
 
     print("\n%d of 4 checks passed." % passed)
     return 0 if passed == 4 else 1
