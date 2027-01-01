@@ -2,28 +2,29 @@
 
 # Wat er nog gekocht moet worden
 
-De strip zit in het profiel, de voeding ligt op de plank en de controller is onderweg uit China. Alles hieronder is voorraad bij Conrad, TinyTronics of een lokale auto-onderdelenzaak — niets ervan heeft levertijd. Voor de test op de werkbank heb je een deel ervan nodig: zie onderaan deze pagina.
+De strip zit in het profiel, de voeding ligt op de plank en de controller is binnen. Niets hieronder heeft levertijd; winkels en prijzen staan [verderop](#waar-je-het-haalt-en-wat-het-kost). Voor de test op de werkbank heb je een deel ervan nodig: zie onderaan deze pagina.
 
 - 3 al in bezit
-- 20 te kopen, plus 8 optioneel
+- 22 te kopen, plus 9 optioneel
+- ongeveer € 215, zonder verzendkosten
 - 0 met levertijd
 
 ## In de werkplaats
 
 - [x] LED-strip, al gemonteerd in aluminium profiel — WS2813 · 5 V · 4 × 150 cm
 - [x] Voeding, DIN-rail met afgedekte klemmen — Mean Well HDR-60-5 · 6,5 A
-- [x] LED-controller — besteld, wordt verstuurd door ALLNET China — QuinLED Dig-Quad v3 · LAN
+- [x] LED-controller — binnen — QuinLED Dig-Quad v3 · LAN
 
 ## Beveiliging
 
 *tussen de voeding en al het andere*
 
 - [ ] **ATO-steekzekeringen, 3 A (violet)** — `ATO / ATC standaard · × 4`  
-  Eén per uitgang. De Dig-Quad kan tot 10 A per klem leveren; jouw vier zijden trekken elk nooit meer dan 1,25 A zodra de begrenzer per uitgang ingesteld is. **Kijk eerst op de print:** heeft jouw v3 een eigen verwisselbare zekering per uitgang, koop dan 3 A in dat type.
+  Eén per zijde, in de ATO-houders die al op de print zitten: volgens QuinLED heeft de v3 er vijf. Jouw vier zijden trekken elk nooit meer dan 1,25 A zodra de begrenzer per uitgang ingesteld is. Let op: uitgang 1 en 2 delen een zekering, en 3 en 4 ook. In § 06 van de bouwhandleiding staat hoe elke zijde toch een eigen krijgt.
 - [ ] **ATO-steekzekering, 7,5 A (bruin)** — `ATO / ATC standaard · × 1`  
   Op de hoofd-DC-toevoer, tussen de voeding en de controller. Gekozen om de 1,5 mm² kabel te beschermen, niet de voeding.
-- [ ] **Zekeringhouders, inline** — `voor ATO-steekzekering · × 5`  
-  Voor steekzekeringen, schroef- of boutmontage. Vijf in totaal — vier uitgangen en de toevoer. Maar één, voor de toevoer, als de print zijn uitgangen zelf zekert: wacht op de print voordat je de andere vier koopt.
+- [ ] **Zekeringhouder, inline** — `voor ATO-steekzekering · × 1`  
+  Voor de 7,5 A in de hoofdtoevoer. Voor de uitgangen zijn geen losse houders nodig, die zitten op de print. Zie je op jouw print geen vijf ATO-houders, koop er dan vier bij.
 - [ ] **IEC C14 apparaatingang met zekeringhouder** — `paneelmontage · T1A · × 1`  
   Netspanning de behuizing in. Een voeding van 32,5 W verbruikt weinig, maar trekt bij het inschakelen heel even een hoge piek, dus de zekering moet traag zijn. Controleer het advies van Mean Well in het datablad van de HDR-60; een T1A die doorbrandt op het moment dat je de stekker insteekt, is die piek. De LRS van Build B heeft een zwaardere nodig.
 - [ ] **Zekeringen T1A, traag** — `glas, 5 × 20 mm · × 3`  
@@ -39,6 +40,8 @@ De strip zit in het profiel, de voeding ligt op de plank en de controller is ond
   Van de inlaat naar de voeding, binnen de kast.
 - [ ] **Geïsoleerde vlakstekkers** — `voor de lippen van de inlaat, meestal 6,3 mm · × 3`  
   Fase, nul en aarde. Volledig geïsoleerd, zodat er achter op de inlaat niets bloot blijft.
+- [ ] **Kabelschoentang met ratel** — `voor geïsoleerde kabelschoenen, rood en blauw · × 1`  
+  Voor deze vlakstekkers en de ringkabelschoenen van de aarde. De tang voor adereindhulzen kan dit niet. Zit er een assortiment bij, kijk dan of de vlakstekkers volledig geïsoleerd zijn.
 
 ## Bedrading en aansluitingen
 
@@ -67,10 +70,12 @@ De strip zit in het profiel, de voeding ligt op de plank en de controller is ond
   Twee per zijde — de 4-aderige kabel en het bijvoedingspaar — en één voor de aarddraad. De deelbare is voor ethernet: een aangegoten stekker past niet door een gewone wartel. De paneelinlaat heeft er geen nodig. Zij nemen de trek op in plaats van de klemschroeven.
 - [ ] **GX16 4-polige connectoren** — `4-polig aviation, paneel + kabeldeel · × 4 pr`  
   Alleen als de zijden los moeten voor transport. Schroefvergrendeld en gecodeerd, precies wat je wilt als je in het donker op locatie staat op te bouwen. Vier polen zijn genoeg voor V+, massa, data en reserve; het bijvoedingspaar heeft een eigen connector nodig.
+- [ ] **GX12 2-polige connectoren** — `voor het bijvoeden · × 4 pr`  
+  Ook alleen als de zijden los moeten. Een ander formaat dan de GX16, zodat je ze niet kunt verwisselen.
 
 ## Voor de controller
 
-*zorg dat dit klaarligt op de dag dat hij binnenkomt*
+*hiermee kun je vandaag beginnen: § 08, stap 01*
 
 - [ ] **Ethernet-patchkabel** — `Cat 5e of beter · × 1`  
   Je hebt de LAN-versie genomen, de juiste keuze binnen een aluminium frame — maar er moet nu wel een kabel liggen tot waar het frame staat.
@@ -83,6 +88,8 @@ De strip zit in het profiel, de voeding ligt op de plank en de controller is ond
 
 *niet nodig om hem te laten werken; hierboven niet meegeteld*
 
+- [ ] **Raspberry Pi 5 met voeding en kaart** — `4 GB · 27 W · 32 GB · × 1`  
+  Alleen voor de live-koppeling van de app en de scripts. WLED, de presets en het tijdschema werken zonder.
 - [ ] **Voeten of een wandbevestiging** — `hangt van het frame af · × 1 set`  
   Mensen stappen in dit frame en leunen ertegen. Beslis dit eerst (bouwhandleiding, § 16): het bepaalt ook waar de kast komt en hoeveel kabel je nodig hebt.
 - [ ] **IEC C14-inlaat met zekering *én* tweepolige schakelaar** — `in plaats van de gewone inlaat · × 1`  
@@ -100,9 +107,63 @@ De strip zit in het profiel, de voeding ligt op de plank en de controller is ond
 - [ ] **Kabelbrug of mat** — `zo lang als het looppad · × 1`  
   Overal waar mensen over het netsnoer lopen.
 
+## Waar je het haalt en wat het kost
+
+*prijzen inclusief btw, gevonden via een zoekmachine op 1 januari 2027*
+
+| Onderdeel | Waar | Prijs |
+|---|---|---|
+| ATO-zekeringen 3 A, 10 stuks | [Blauwe Stroom](https://www.blauwestroomshop.nl/steekzekering-ato.html) | € 4,00 |
+| ATO-zekeringen 7,5 A, 10 stuks | [Blauwe Stroom](https://www.blauwestroomshop.nl/steekzekering-ato.html) | € 4,00 |
+| Zekeringhouder ATO, × 1 | [AEP Eindhoven](https://www.aep-ehv.nl/categorie/170/ato-steekzekering.html) | € 3,24 |
+| C14-inlaat met zekering en tweepolige schakelaar | [Allekabels](https://www.allekabels.nl/stekker/1242/1064830/chassisdeel-c14.html) | € 6,29 |
+| T1A traag, 10 stuks | [Allekabels](https://www.allekabels.nl/zekering/7365/1067778/glaszekering.html) | € 2,29 |
+| C13-netsnoer, 2 m | [Kabeldirect](https://www.kabeldirect.nl/c13-schuko-voedingskabel-3-x-0-75mm2-2-meter-zwart.html) | € 5,95 |
+| Netdraad 1,0 mm², 1 m bruin + 1 m blauw | [Sander Vunderink](https://www.sandervunderink.nl/draad-kabel/montagesnoer) | € 1,28 |
+| Kabelschoentang + kabelschoenen | [Amazon](https://www.amazon.nl/kabelschoenen-kabelschoentang-ratelfunctie-huishoudelijke-doe-het-zelf/dp/B0CP6WVFSZ) | € 20,99 |
+| Kabel 4 × 0,75 mm², 10 m | [Elektroschakelmateriaal](https://www.elektroschakelmateriaal.nl/products/lapp-tu3686219-olf-cl-110-4g0-75-mt-100461) | € 13,40 |
+| Kabel 2 × 0,75 mm², 10 m | [Elektroschakelmateriaal](https://www.elektroschakelmateriaal.nl/t/elektrotechniek/draad-kabel/vmvl-kabel/vmvl-per-meter) | € 5,40 |
+| Kabel 2 × 1,5 mm², 1 m | [Elektramat](https://www.elektramat.nl/vmvl-h05vv-f-kabel-2x1-5mm2-zwart-per-meter/) | € 1,25 |
+| Adereindhulzen + tang | [bol](https://www.bol.com/nl/nl/p/krimptang-adereindhulstang-set-1200-hulzen-ratelhulpsysteem-klembereik-0-25-10-mm2-rheme/9300000146723715/) | € 19,99 |
+| Aarddraad 1,5 mm², 8 m | [Display Elektronica](https://display-elektronica.nl/Webwinkel-Product-303115549/Montagesnoer-1.5mm%C2%B2-Groen-Geel-Soepel-Per-meter.html) | € 5,60 |
+| Soldeer, flux, krimpkous, trekontlasting | bouwmarkt | ± € 15,00 |
+| DIN-kast IP65, 18 modules | [Vekto](https://www.vekto.nl/18-modules-ip65) | € 55,68 |
+| Wartels M16 met moer, × 9 | [123GroepenKast](https://123groepenkast.nl/Standaard-Wartel-M16-Moer) | € 9,99 |
+| Deelbare wartel, × 1 | elektragroothandel | ± € 10,00 |
+| Netwerkkabel | bouwmarkt | ± € 5,00 |
+| USB-kabel | bouwmarkt | ± € 5,00 |
+| Multimeter met doorgangspieper | [bol](https://www.bol.com/be/nl/l/multimeters-doorgangstest/28955/7560998494/) | € 18,95 |
+| **Nodig, samen** | | **€ 213,30** |
+
+Reken op **ongeveer € 215, plus verzendkosten**. Streep weg wat je al hebt: de twee tangen en de multimeter zijn samen zo'n € 60.
+
+- **Kijk de prijs na voordat je bestelt.** De winkelpagina's zelf waren niet te openen; sommige zoekresultaten kunnen oud zijn. Een ± is een schatting, daar is geen prijs voor gevonden.
+- **Bundel.** Dit zijn de gevonden prijzen per stuk, niet de slimste bestelling: bij een dubbeltje verschil per meter kost een extra winkel je meer aan verzending. Zoek eerst alles wat kan bij één elektrawinkel bij elkaar.
+- **De 4-aderige kabel** heeft een geel/groene ader. Die blijft ongebruikt als reserve: geel/groen is alleen voor aarde. Noteer welke ader +, − en data is, want ze zijn niet rood, zwart en groen.
+- **De inlaat** is hier de versie met schakelaar. Zonder schakelaar kost hij ongeveer € 4. Controleer bij allebei of hij lippen van 6,3 mm heeft. Is het een soldeerversie, neem dan een andere; de kabelschoenen passen er niet op.
+- **De kast:** controleer de binnenmaat voordat je bestelt. De voeding is ruim 50 mm breed, en ernaast moet de Dig-Quad passen.
+
+Alleen als de zijden los moeten voor transport:
+
+| Onderdeel | Waar | Prijs |
+|---|---|---|
+| GX16 4-polig, × 4 | [TinyTronics](https://www.tinytronics.nl/en/cables-and-connectors/connectors/aviation-style/gx16/gx16-4-connector-set) | € 8,00 |
+| GX12 2-polig voor het bijvoeden, × 4 | [TinyTronics](https://www.tinytronics.nl/en/cables-and-connectors/connectors/aviation-style/gx12/gx12-2-connector-set) | € 8,00 |
+| **Connectoren, samen** | | **€ 16,00** |
+
+Optioneel, waarvoor een prijs is gevonden:
+
+| Onderdeel | Waar | Prijs |
+|---|---|---|
+| Raspberry Pi 5, 4 GB | [Kiwi Electronics](https://www.kiwi-electronics.com/en/raspberry-pi-5-4gb-11579) | € 127,04 |
+| Officiële 27 W-voeding | [Kiwi Electronics](https://www.kiwi-electronics.com/en/raspberry-pi-27w-usb-c-power-supply-white-eu-11581) | € 12,09 |
+| MicroSD 32 GB met Raspberry Pi OS | [Kiwi Electronics](https://www.kiwi-electronics.com/en/32gb-microsd-with-raspberry-pi-os-4269) | € 35,69 |
+| Reisrouter GL.iNet Mango | [Amazon](https://www.amazon.nl/GL-iNet-GL-MT300N-V2-Reiserouter-Repeater-Extender/dp/B073TSK26W) | € 30,99 |
+| **Optioneel, samen** | | **€ 205,81** |
+
 > ## Wat de test op de werkbank nodig heeft
 >
-> Voeding, controller en de strip die je al hebt, en van deze lijst: de hele netkant, de apparaatingang met zijn zekering, de kast, de aarddraad, de 1,5 mm²-kabel met de zekering van 7,5 A en zijn houder, de zekering van 3 A voor één uitgang, adereindhulzen, de USB- en de netwerkkabel en een multimeter. **Zet nooit netspanning op een losse HDR met een kaal kabeleind**: de inlaat gaat in de kast en eerst gaat de kast dicht. De andere drie zijden, het bijvoeden en de connectoren kunnen wachten.
+> Voeding, controller en de strip die je al hebt, en van deze lijst: de hele netkant, de apparaatingang met zijn zekering, de kast, de aarddraad, de 1,5 mm²-kabel met de zekering van 7,5 A en zijn houder, de zekering van 3 A voor één uitgang, beide tangen, adereindhulzen, de USB- en de netwerkkabel en een multimeter. **Zet nooit netspanning op een losse HDR met een kaal kabeleind**: de inlaat gaat in de kast en eerst gaat de kast dicht. De andere drie zijden, het bijvoeden en de connectoren kunnen wachten.
 >
 > Volg § 08 van de bouwhandleiding, stap 01 tot en met 08. Flash WLED, zet de helderheidsbegrenzer **aan** met de begrenzer per uitgang op `1250 mA` per uitgang en *mA/LED* op 60 — samen `5000 mA`, zodat de voeding koel blijft in zijn kast met de ESP32 op dezelfde voeding — en laat één zijde branden.
 >
