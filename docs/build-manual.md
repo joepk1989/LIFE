@@ -174,7 +174,7 @@ Turns 230 V alternating mains into **5 V steady direct current**, up to 6.5 A
 
 #### QuinLED Dig-Quad — translation
 
-An ESP32 running WLED, plus four independently fused outputs. It turns **an instruction from your phone into precisely-timed pulses** — and lifts those pulses from the ESP32's 3.3 V up to the 5 V the strip expects.
+An ESP32 running WLED, plus four outputs with fuse holders on the board. It turns **an instruction from your phone into precisely-timed pulses** — and lifts those pulses from the ESP32's 3.3 V up to the 5 V the strip expects.
 
 > **Go deeper — the level shifter, and why the board exists at all**
 >
@@ -285,7 +285,7 @@ The way back. Current is a loop — nothing "gets used up" in the LEDs. Every am
 
 Feeds one side, at most 1.25 A once the limiter is doing its work. The 3 A fuse protects **this thinner cable**, which is why it is a smaller number than the main feed — thinner wire, lower fuse.
 
-> **Look at the board before you buy fuse holders.** The Dig-Quad has fuses of its own, and the register and the diagrams draw the 3 A fuse as a separate part. If your v3 has a replaceable fuse per output, put 3 A in that and leave the four inline holders out. Check the fuse type on the board or on quinled.info — this has not been verified for the v3.
+> **The fuse is on the board.** The register and the diagrams draw it as a separate part, but according to QuinLED's specifications the v3 has seven terminal pairs running through **five ATO holders**: outputs 1 and 2 share one, and so do 3 and 4. Put the four sides simply on 1 to 4 and two sides hang on one fuse. So give each side's red a plus terminal with a holder of its own, and put 3 A in it; the data wires stay on LED1 to LED4. **How to find them:** plug out, all fuses out of the board, multimeter on continuity between two plus terminals. If it beeps, they share a fuse. If that does not work out for four terminals, let two sides share a 5 A fuse: together they draw 2.5 A, and 0.75 mm² carries that easily. This comes from the QuinLED site and has not been checked on your board.
 
 ##### GND — black · 0.75 mm²
 
@@ -411,7 +411,7 @@ The sequence is chosen so that every irreversible action happens after the thing
 
     The four start positions with *Make a segment for each output* are what turn the frame into four sides the app and the Pi can address separately; with that box ticked WLED makes them again at every start. The sides count clockwise, seen from the front: top from left to right, right from top to bottom, bottom from right to left, left from bottom to top. If a side has to be fed from its other end, tick **Reversed** on that output. The limiter is the structural one: your strip can ask for 32 A and your supply has 6.5. With ABL on, WLED does that arithmetic itself and caps brightness so the demand always fits. With it off, the supply sags, colours shift, and the ESP32 browns out and reboots — which looks like a software fault and isn't.
 
-    > **Why per output, and not one total.** The four outputs share one supply, but each has its own 3 A fuse. A single total lets one side take nearly all of it: one side full white with the other three black — exactly step 11 — asks about 8 A (135 × 60 mA), and a 5000 mA total would let close to 5 A of that through a 3 A fuse. WLED can limit each output on its own (*LED & Hardware → Use per-output limiter*, there since 0.15 and still in 16.0), but it does one or the other, not both: tick it and the total field becomes the sum of the four outputs. So you set the total by choosing the four numbers — four times 1250 mA is the same 5000 mA — and no side gets more than its share.
+    > **Why per output, and not one total.** The four outputs share one supply, but each side has its own 3 A fuse (§ 06). A single total lets one side take nearly all of it: one side full white with the other three black — exactly step 11 — asks about 8 A (135 × 60 mA), and a 5000 mA total would let close to 5 A of that through a 3 A fuse. WLED can limit each output on its own (*LED & Hardware → Use per-output limiter*, there since 0.15 and still in 16.0), but it does one or the other, not both: tick it and the total field becomes the sum of the four outputs. So you set the total by choosing the four numbers — four times 1250 mA is the same 5000 mA — and no side gets more than its share.
 
     > **It is a calculation, not a measurement.** WLED adds up what the pixels should draw, from the *mA/LED* figure you give it, and holds back 120 mA for the ESP32. The menu starts at 55 mA; this manual counts 60, and on 55 the real current could end up about 9 % higher than the limit you set. The fuses stay in for whatever the calculation misses.
 
@@ -435,7 +435,7 @@ The sequence is chosen so that every irreversible action happens after the thing
 
 9.  #### Wire the DC side completely, mains still unplugged
 
-    **Do:** each side's tail into its own output: red, black, green. Then the injection pairs to the far ends, the red after that side's 3 A fuse. Ferrules on every stranded end. Fuses seated last.
+    **Do:** each side's tail into its own output: black and green on LED1 to LED4, red on a plus terminal with a fuse of its own (§ 06). Then the injection pairs to the far ends, the red after that side's 3 A fuse. Ferrules on every stranded end. Fuses seated last.
 
     Everything is dead while you do this, so a mistake is just a mistake — findable with a meter, fixable with a screwdriver. This is the moment the whole ordering exists to protect.
 
@@ -556,9 +556,9 @@ Rows marked **owned** are already in the workshop. The prototype needs only the 
 | Strip — Build A   | **owned** · WS2813 5 V RGB, 90 LEDs/m — mounted in profile, 4 × 150 cm. 135 pixels a side — confirm by counting LEDs in 10 cm                                                                                                                | —          |
 | Supply — Build A  | **owned** · Mean Well HDR-60-5 — 5 V, 6.5 A, 32.5 W — DIN rail, covered terminals; WLED's ABL at 4 × 1250 mA                                                                                                                                 | 1          |
 | Strip — Build B   | 24 V FCOB WS2814 RGBW, ≥ 576 LEDs/m, 2700–3000 K white, 10 mm — cut into 4 × 150 cm — one reel only yields three                                                                                                                             | 2 × 5 m    |
-| Controller        | **ordered** · QuinLED-Dig-Quad v3, ESP32, LAN version — Ethernet, because the ESP32 sits in a metal-lined frame                                                                                                                                          | 1          |
+| Controller        | **owned** · QuinLED-Dig-Quad v3, ESP32, LAN version — Ethernet, because the ESP32 sits in a metal-lined frame                                                                                                                                          | 1          |
 | Supply — Build B  | Mean Well LRS-200-24 — 24 V, 8.8 A — LRS-150-24 fits too, at 77 % load and hotter; selector switch on 230 V, own inlet fuse (§ 03, correction 04)                                                                                                                                                            | 1          |
-| Fuses             | ATO blade — 3 A per output, 7.5 A on the main feed; look at the board's own output fuses first (§ 06). Plus a T1A glass fuse for the inlet                                                                                                                                                                                           | 4 + 1 + 1  |
+| Fuses             | ATO blade — 3 A per output, 7.5 A on the main feed; the 3 A ones go in the holders on the board (§ 06). Plus a T1A glass fuse for the inlet                                                                                                                                                                                           | 4 + 1 + 1  |
 | Aluminium profile | **owned for Build A** · U-channel with the strip already in it — measure the inner width: a 12 mm channel takes the 10 mm COB and Build B reuses these. Narrower and Build B needs its own, plus end caps — COB needs no diffuser either way | 4 × 150 cm |
 | Strip wire        | 4-core 0.75 mm² (18 AWG) — V+, GND, data, spare                                                                                                                                                                                              | ≈ 10 m     |
 | Injection wire    | 2-core 0.75 mm² (18 AWG) — a second feed to the far end of each side; settle where the enclosure sits first (§ 16) | ≈ 10 m |
@@ -571,7 +571,7 @@ Rows marked **owned** are already in the workshop. The prototype needs only the 
 | Storage           | MicroSD 32 GB, Class 10, App Class A2                                                                                                                                                                                                        | 1          |
 | Consumables       | Solder, flux, heatshrink, strain reliefs, ferrules                                                                                                                                                                                           | —          |
 
-> **What is still actually missing** — with the strip mounted, the supply on the shelf and the controller ordered — is a short list of fuses, wire, ferrules and an enclosure, none of it with a lead time. It lives as a tickable page you can hold in one hand in a shop: [the fit-out list](fit-out-list.md).
+> **What is still actually missing** — with the strip mounted, the supply on the shelf and the controller here — is a short list of fuses, wire, ferrules and an enclosure: about € 215, none of it with a lead time. It lives, with shops and prices, as a tickable page you can hold in one hand in a shop: [the fit-out list](fit-out-list.md).
 
 ### 13 · Where to buy
 
@@ -579,7 +579,7 @@ One thing decides the order in which you do this: **the controller has the longe
 
 | Part                                                | Where                                                                                                                                                                   | Watch for                                                                                                                              |
 |-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| QuinLED Dig-Quad                                    | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — from about \$39.50; the **LAN** version with the Ethernet port — **ordered**                            | ships from China — reckon on a few weeks and possible import VAT. Order it first.                                                      |
+| QuinLED Dig-Quad                                    | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — from about \$39.50; the **LAN** version with the Ethernet port — **owned**                            | ships from China — reckon on a few weeks and possible import VAT. Order it first.                                                      |
 | …or skip it                                         | ESP32 board + 74AHCT125 level shifter + fuse holder, from [TinyTronics](https://www.tinytronics.nl/) (Tilburg) or [Kiwi Electronics](https://www.kiwi-electronics.com/) | days not weeks, and cheaper — but you are building the fusing and terminals yourself                                                   |
 | Raspberry Pi 5, official 5.1 V/5 A supply, A2 card  | [Kiwi Electronics](https://www.kiwi-electronics.com/en/brand-raspberry-pi) — NL, approved reseller                                                                      | nothing waits on this; buy it last if money is tight                                                                                   |
 | Mean Well LRS-200-24                                | [Kiwi](https://www.kiwi-electronics.com/en/brand-mean-well), TME, Reichelt, Conrad                                                                                      | TME is usually cheapest on Mean Well in the EU                                                                                         |
@@ -588,7 +588,7 @@ One thing decides the order in which you do this: **the controller has the longe
 | DIN enclosure, IEC inlet, ATO fuses, ferrules, wire | Conrad, Reichelt, TME, or a local automotive shop for the fuses                                                                                                         | the HDR-60-5 is DIN rail, so a small DIN box is the tidy answer for Build A                                                            |
 | Aluminium profile                                   | Kiwi and TinyTronics for standard U-channel; a local metal supplier for the chamfered surround                                                                          | inner width must match the strip — 12 mm channel for a 10 mm strip                                                                     |
 
-> **Order in this sequence** **The controller is the only thing with a lead time, and it is ordered.** Nothing else on this page waits on anything: fuses, wire, ferrules and an enclosure are shelf stock. Buy them while the board is in the post, and settle the LED count on the bench the day it lands.
+> **Order in this sequence** **The controller is here, and the rest has no lead time.** First decide where the box sits (§ 16), because that sets the cable lengths. Look at the board for the type of USB cable and the fuse holders. Then buy the rest; shops and prices are in [the fit-out list](fit-out-list.md). You can settle the LED count now.
 
 ### 14 · When it goes wrong, read backwards
 
