@@ -2,28 +2,29 @@
 
 # What's left to buy
 
-The strip is mounted, the supply is on the shelf and the controller is on its way from China. Everything below is shelf stock at Conrad, TinyTronics or a local automotive shop — none of it has a lead time. The bench test needs part of it: see the bottom of this page.
+The strip is mounted, the supply is on the shelf and the controller has arrived. Nothing below has a lead time; shops and prices are [further down](#where-to-get-it-and-what-it-costs). The bench test needs part of it: see the bottom of this page.
 
 - 3 already owned
-- 20 to buy, plus 8 optional
+- 22 to buy, plus 9 optional
+- about € 215, without shipping
 - 0 with a lead time
 
 ## In the workshop
 
 - [x] LED strip, already mounted in aluminium profile — WS2813 · 5 V · 4 × 150 cm
 - [x] Power supply, DIN rail with covered terminals — Mean Well HDR-60-5 · 6.5 A
-- [x] LED controller — ordered, ships from ALLNET China — QuinLED Dig-Quad v3 · LAN
+- [x] LED controller — arrived — QuinLED Dig-Quad v3 · LAN
 
 ## Protection
 
 *between the supply and everything else*
 
 - [ ] **ATO blade fuses, 3 A (violet)** — `ATO / ATC standard · × 4`  
-  One per output. The Dig-Quad will pass up to 10 A a terminal; your four sides never draw more than 1.25 A each once the per-output limiter is set. **Look at the board first:** if your v3 has its own replaceable fuse per output, buy 3 A in that type instead.
+  One per side, in the ATO holders already on the board: according to QuinLED the v3 has five. Your four sides never draw more than 1.25 A each once the per-output limiter is set. Note: outputs 1 and 2 share a fuse, and so do 3 and 4. § 06 of the build manual shows how each side still gets its own.
 - [ ] **ATO blade fuse, 7.5 A (brown)** — `ATO / ATC standard · × 1`  
   On the main DC feed, between the supply and the board. Sized to protect the 1.5 mm² cable, not the supply.
-- [ ] **Inline fuse holders** — `for ATO blade · × 5`  
-  Blade type, screw or bolt mount. Five in total — four outputs and the feed. Only one, for the feed, if the board fuses its own outputs: wait for the board before buying the other four.
+- [ ] **Inline fuse holder** — `for ATO blade · × 1`  
+  For the 7.5 A in the main feed. The outputs need no separate holders, those are on the board. If you do not see five ATO holders on yours, buy four more.
 - [ ] **IEC C14 inlet with fuse holder** — `panel mount · T1A · × 1`  
   Mains into the enclosure. A 32.5 W supply uses little, but it takes a short, high surge at switch-on, so the fuse has to be slow-blow. Check Mean Well's advice in the HDR-60 datasheet; a T1A that blows at the moment you plug in is that surge. Build B's LRS needs a bigger one.
 - [ ] **T1A slow-blow fuses** — `glass, 5 × 20 mm · × 3`  
@@ -39,6 +40,8 @@ The strip is mounted, the supply is on the shelf and the controller is on its wa
   Inlet to supply, inside the box.
 - [ ] **Insulated push-on terminals** — `for the inlet's tags, usually 6.3 mm · × 3`  
   Live, neutral and earth. Fully insulated, so nothing on the back of the inlet stays bare.
+- [ ] **Ratchet terminal crimper** — `for insulated terminals, red and blue · × 1`  
+  For these push-on terminals and the ring tags of the earth. The ferrule crimper cannot do this. If it comes with an assortment, check that the push-on terminals are fully insulated.
 
 ## Wire and terminations
 
@@ -67,10 +70,12 @@ The strip is mounted, the supply is on the shelf and the controller is on its wa
   Two per side — the 4-core cable and the injection pair — and one for the earth wire. The split one is for Ethernet: a moulded plug does not fit through an ordinary gland. The panel-mount inlet needs none. They take the strain instead of the terminal screws.
 - [ ] **GX16 4-pin connectors** — `4-pin aviation, panel + lead · × 4 pr`  
   Only if the sides come apart for transport. Screw-locking and keyed, which is what you want when you are assembling at a venue in the dark. Four pins cover V+, ground, data and spare; the injection pair needs a connector of its own.
+- [ ] **GX12 2-pin connectors** — `for the injection · × 4 pr`  
+  Also only if the sides come apart. A different size from the GX16, so you cannot mix them up.
 
 ## For the board
 
-*have these ready for the day it lands*
+*with these you can start today: § 08, step 01*
 
 - [ ] **Ethernet patch cable** — `Cat 5e or better · × 1`  
   You took the LAN version, which is the right call inside an aluminium frame — but it now needs a cable reaching wherever the frame stands.
@@ -83,6 +88,8 @@ The strip is mounted, the supply is on the shelf and the controller is on its wa
 
 *not needed to make it work; not counted above*
 
+- [ ] **Raspberry Pi 5 with supply and card** — `4 GB · 27 W · 32 GB · × 1`  
+  Only for the app's live link and the scripts. WLED, the presets and the schedule work without it.
 - [ ] **Feet or a wall fixing** — `depends on the frame · × 1 set`  
   People step into this frame and lean on it. Decide this first (build manual, § 16): it also settles where the box sits and how much cable you need.
 - [ ] **IEC C14 inlet with fuse *and* two-pole switch** — `instead of the plain inlet · × 1`  
@@ -100,9 +107,63 @@ The strip is mounted, the supply is on the shelf and the controller is on its wa
 - [ ] **Cable ramp or mat** — `as long as the walkway · × 1`  
   Wherever people cross the mains lead.
 
+## Where to get it and what it costs
+
+*prices including VAT, found through a search engine on 1 January 2027*
+
+| Part | Where | Price |
+|---|---|---|
+| ATO fuses 3 A, pack of 10 | [Blauwe Stroom](https://www.blauwestroomshop.nl/steekzekering-ato.html) | € 4.00 |
+| ATO fuses 7.5 A, pack of 10 | [Blauwe Stroom](https://www.blauwestroomshop.nl/steekzekering-ato.html) | € 4.00 |
+| ATO fuse holder, × 1 | [AEP Eindhoven](https://www.aep-ehv.nl/categorie/170/ato-steekzekering.html) | € 3.24 |
+| C14 inlet with fuse and two-pole switch | [Allekabels](https://www.allekabels.nl/stekker/1242/1064830/chassisdeel-c14.html) | € 6.29 |
+| T1A slow-blow, pack of 10 | [Allekabels](https://www.allekabels.nl/zekering/7365/1067778/glaszekering.html) | € 2.29 |
+| C13 mains lead, 2 m | [Kabeldirect](https://www.kabeldirect.nl/c13-schuko-voedingskabel-3-x-0-75mm2-2-meter-zwart.html) | € 5.95 |
+| Mains wire 1.0 mm², 1 m brown + 1 m blue | [Sander Vunderink](https://www.sandervunderink.nl/draad-kabel/montagesnoer) | € 1.28 |
+| Terminal crimper + terminals | [Amazon](https://www.amazon.nl/kabelschoenen-kabelschoentang-ratelfunctie-huishoudelijke-doe-het-zelf/dp/B0CP6WVFSZ) | € 20.99 |
+| Cable 4 × 0.75 mm², 10 m | [Elektroschakelmateriaal](https://www.elektroschakelmateriaal.nl/products/lapp-tu3686219-olf-cl-110-4g0-75-mt-100461) | € 13.40 |
+| Cable 2 × 0.75 mm², 10 m | [Elektroschakelmateriaal](https://www.elektroschakelmateriaal.nl/t/elektrotechniek/draad-kabel/vmvl-kabel/vmvl-per-meter) | € 5.40 |
+| Cable 2 × 1.5 mm², 1 m | [Elektramat](https://www.elektramat.nl/vmvl-h05vv-f-kabel-2x1-5mm2-zwart-per-meter/) | € 1.25 |
+| Ferrules + crimper | [bol](https://www.bol.com/nl/nl/p/krimptang-adereindhulstang-set-1200-hulzen-ratelhulpsysteem-klembereik-0-25-10-mm2-rheme/9300000146723715/) | € 19.99 |
+| Earth wire 1.5 mm², 8 m | [Display Elektronica](https://display-elektronica.nl/Webwinkel-Product-303115549/Montagesnoer-1.5mm%C2%B2-Groen-Geel-Soepel-Per-meter.html) | € 5.60 |
+| Solder, flux, heatshrink, strain reliefs | DIY store | ± € 15.00 |
+| DIN enclosure IP65, 18 modules | [Vekto](https://www.vekto.nl/18-modules-ip65) | € 55.68 |
+| M16 glands with nut, × 9 | [123GroepenKast](https://123groepenkast.nl/Standaard-Wartel-M16-Moer) | € 9.99 |
+| Split gland, × 1 | electrical wholesaler | ± € 10.00 |
+| Network cable | DIY store | ± € 5.00 |
+| USB cable | DIY store | ± € 5.00 |
+| Multimeter with continuity beep | [bol](https://www.bol.com/be/nl/l/multimeters-doorgangstest/28955/7560998494/) | € 18.95 |
+| **Needed, together** | | **€ 213.30** |
+
+Count on **about € 215, plus shipping**. Strike what you already own: the two crimpers and the multimeter are about € 60 together.
+
+- **Check the price before you order.** The shop pages themselves could not be opened; some search results may be old. A ± is an estimate, no price was found for it.
+- **Bundle.** These are the prices found per item, not the smartest order: for a few cents a metre, one more shop costs you more in shipping. First collect everything you can at one electrical shop.
+- **The 4-core cable** has a green/yellow core. Leave it unused as the spare: green/yellow is for earth only. Write down which core is +, − and data, because they are not red, black and green.
+- **The inlet** here is the version with the switch. Without it, one costs about € 4. For either, check that it has 6.3 mm tags. If it is a solder version, take another one; the push-on terminals do not fit it.
+- **The enclosure:** check the inside size before you order. The supply is over 50 mm wide, and the Dig-Quad has to fit beside it.
+
+Only if the sides come apart for transport:
+
+| Part | Where | Price |
+|---|---|---|
+| GX16 4-pin, × 4 | [TinyTronics](https://www.tinytronics.nl/en/cables-and-connectors/connectors/aviation-style/gx16/gx16-4-connector-set) | € 8.00 |
+| GX12 2-pin for the injection, × 4 | [TinyTronics](https://www.tinytronics.nl/en/cables-and-connectors/connectors/aviation-style/gx12/gx12-2-connector-set) | € 8.00 |
+| **Connectors, together** | | **€ 16.00** |
+
+Optional, where a price was found:
+
+| Part | Where | Price |
+|---|---|---|
+| Raspberry Pi 5, 4 GB | [Kiwi Electronics](https://www.kiwi-electronics.com/en/raspberry-pi-5-4gb-11579) | € 127.04 |
+| Official 27 W supply | [Kiwi Electronics](https://www.kiwi-electronics.com/en/raspberry-pi-27w-usb-c-power-supply-white-eu-11581) | € 12.09 |
+| MicroSD 32 GB with Raspberry Pi OS | [Kiwi Electronics](https://www.kiwi-electronics.com/en/32gb-microsd-with-raspberry-pi-os-4269) | € 35.69 |
+| GL.iNet Mango travel router | [Amazon](https://www.amazon.nl/GL-iNet-GL-MT300N-V2-Reiserouter-Repeater-Extender/dp/B073TSK26W) | € 30.99 |
+| **Optional, together** | | **€ 205.81** |
+
 > ## What the bench test needs
 >
-> Supply, board and the strip you already have, and from this list: the whole mains side, the inlet with its fuse, the enclosure, the earth wire, the 1.5 mm² cable with the 7.5 A fuse and its holder, the 3 A fuse for one output, ferrules, the USB and network cables and a multimeter. **Never put mains on a loose HDR with a bare cable end**: the inlet goes in the box and the box is closed first. The other three sides, the injection and the connectors can wait.
+> Supply, board and the strip you already have, and from this list: the whole mains side, the inlet with its fuse, the enclosure, the earth wire, the 1.5 mm² cable with the 7.5 A fuse and its holder, the 3 A fuse for one output, both crimpers, ferrules, the USB and network cables and a multimeter. **Never put mains on a loose HDR with a bare cable end**: the inlet goes in the box and the box is closed first. The other three sides, the injection and the connectors can wait.
 >
 > Follow § 08 of the build manual, steps 01 to 08. Flash WLED, turn the brightness limiter **on** with the per-output limiter at `1250 mA` on each output and *mA/LED* on 60 — `5000 mA` together, which keeps the supply cool in its box with the ESP32 on the same rail — then light one side.
 >
