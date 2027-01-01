@@ -30,7 +30,8 @@
     brightness:82, speed:30, sat:100, power:true,
     // the build: 24 V FCOB WS2814 at 14 px/m over 150 cm sides
     perSide:21, density:14, sideCm:150, cob:true,
-    host:'life-frame.local', scenes:null, ledsPerM:784, diffuse:true, layout:'square', view:'2d'
+    host:'life-frame.local', scenes:null, ledsPerM:784, diffuse:true, layout:'square', view:'2d',
+    publicMode:false                         // not part of a scene: recalling one must not lift it
   };
 
   // Everything a saved scene restores. 'sat' is the colour<->white wash and
@@ -155,7 +156,10 @@
   var W=0, H=0, DPR=1, positions=[], edges=[], runIdx=[], baseT=[], stepPx=6;
   function layout(){
     var rect = frameStage.getBoundingClientRect();
-    if(!rect.width) return;
+    // Fullscreen 3D takes the flat stage off the page. There is nothing to size
+    // then, but the pixel positions still have to follow the frame setup: the
+    // colours in the 3D room and on the live link are computed from them.
+    if(rect.width){
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = rect.width; H = rect.height;
     [ledCanvas, bloomCanvas, figCv, maskCv].forEach(function(c){
@@ -166,6 +170,7 @@
     fctx.setTransform(DPR,0,0,DPR,0,0);
     mctx.setTransform(DPR,0,0,DPR,0,0);
     buildPoseMask();
+    } else if(!W){ W = H = 400; }
 
     // Four separate runs, one per side, exactly as they are wired: each side is its
     // own strip on its own output, ending short of the corner where the profile is
@@ -244,7 +249,10 @@
   var scanPos = 0, flashPhase = 0;
   // 0.4 Hz at rest up to 12 Hz flat out — club strobe range. Above about 3 Hz
   // this is in seizure-risk territory, which the panel says out loud.
-  function flashHz(){ return 0.4 + (state.speed/100) * 11.6; }
+  // Public mode squeezes the whole slider into 0.4-2.9 Hz instead of cutting it
+  // off: a little under three a second, so frame timing never tips it over.
+  var PUBLIC_HZ = 2.9;
+  function flashHz(){ return 0.4 + (state.speed/100) * ((state.publicMode ? PUBLIC_HZ : 12) - 0.4); }
 
   function spawnSparks(n){
     for(var i=0;i<n;i++){
@@ -259,13 +267,20 @@
     if(!state.power || REDUCED) return;
     if(state.motion==='sweep'){ phase = (phase + dt*sp*0.00018) % 1; }
     else if(state.motion==='pulse'){ pulsePhase += dt*0.001*(0.3 + sp*2.4); }
-    else if(state.motion==='comet'){ cometPos = (cometPos + dt*(0.02 + sp*0.55)) % LEDS; }
+    else if(state.motion==='comet'){ 
+      var step = dt*(0.02 + sp*0.55);
+      // at most one lap a second in public mode, or the head passes a pixel as a strobe
+      if(state.publicMode) step = Math.min(step, dt*0.001*LEDS);
+      cometPos = (cometPos + step) % LEDS;
+    }
     else if(state.motion==='scan'){ scanPos = (scanPos + dt*(0.00008 + sp*0.0009)) % 1; }
     else if(state.motion==='flash'){
       flashPhase = (flashPhase + dt*0.001*flashHz()) % 1;
     }
     else if(state.motion==='sparkle'){
       var rate = (0.4 + amt*7) * (0.35 + sp*1.6) * (dt/16.67);
+      // public mode: a pixel sparks a little over once a second on average, not many times
+      if(state.publicMode) rate = Math.min(rate, 0.02*LEDS*(dt/16.67));
       var whole = Math.floor(rate);
       if(Math.random() < rate - whole) whole++;
       spawnSparks(whole);
@@ -311,8 +326,9 @@
   var pxR = new Float32Array(LEDS), pxG = new Float32Array(LEDS), pxB = new Float32Array(LEDS);
   var avgR = 0, avgG = 0, avgB = 0;
 
+  function pageBrightness(){ return 0.10 + (state.brightness/100)*0.95; }
   function computePixels(){
-    var globalB = state.power ? (0.10 + (state.brightness/100)*0.95) : 0.055;
+    var globalB = state.power ? pageBrightness() : 0.055;
     if(state.mode==='react' && state.power) globalB *= (0.55 + reactLevel*1.05);
     for(var i=0;i<LEDS;i++){
       var col = state.power ? sampleStops(baseT[i] + phase) : [150,155,170];
@@ -508,6 +524,7 @@
 
   // ---------- react ----------
   var micActive=false, analyser=null, audioCtx=null, dataArr=null;
+  var prevAvg = 0, sparkWait = 0;
   function updateReact(dt){
     if(state.mode!=='react'){ return; }
     var levels = [];
@@ -529,23 +546,39 @@
     var avg = 0;
     for(var m=0;m<levels.length;m++){ avg += levels[m]; bars[m].style.height = Math.max(6, levels[m]*100).toFixed(0) + '%'; }
     avg /= levels.length;
-    reactLevel = reactLevel*0.7 + avg*0.3;
-    if(reactLevel - prevLevel > 0.055 && state.power) spawnSparks(2 + Math.round(state.amount/100*10));
+    sparkWait = Math.max(0, sparkWait - dt);
+    if(state.publicMode){
+      // Follow the loudness of the room, not the beat: a fast beat at full swing
+      // is a strobe. The sparks still answer it, on a few pixels, twice a second.
+      reactLevel += (avg - reactLevel) * (1 - Math.exp(-dt/400));
+      if(avg - prevAvg > 0.04 && state.power && !sparkWait){
+        spawnSparks(2 + Math.round(state.amount/100*10)); sparkWait = 500;
+      }
+    } else {
+      reactLevel = reactLevel*0.7 + avg*0.3;
+      if(reactLevel - prevLevel > 0.055 && state.power) spawnSparks(2 + Math.round(state.amount/100*10));
+    }
+    prevAvg = avg;
     prevLevel = reactLevel;
   }
 
+  var micStream = null;
   micBtn.addEventListener('click', function(){
     if(micActive){
       micActive = false; micBtn.dataset.active='false'; micBtn.textContent='Enable microphone';
       reactNote.textContent = "Sound drives brightness, and every transient throws a burst of sparks around the loop. Showing a simulated pulse until the mic is on.";
       if(audioCtx){ try{ audioCtx.close(); }catch(e){} audioCtx=null; }
+      if(micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream=null; }   // or the browser keeps the mic open
       return;
     }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      reactNote.textContent = 'Microphone access is not available in this preview — showing a simulated pulse instead.';
+      reactNote.textContent = window.isSecureContext === false
+        ? 'Browsers only open the microphone on https or on the machine itself, and this page came over plain http — showing a simulated pulse instead. Open it on the machine that runs bridge.py, as http://localhost:8080.'
+        : 'This browser gives no microphone access — showing a simulated pulse instead.';
       return;
     }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      micStream = stream;
       audioCtx = new (window.AudioContext||window.webkitAudioContext)();
       var src = audioCtx.createMediaStreamSource(stream);
       analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
@@ -554,7 +587,7 @@
       micActive = true; micBtn.dataset.active='true'; micBtn.textContent='Microphone live — tap to stop';
       reactNote.textContent = 'Live — the frame is reacting to sound in the room right now.';
     }).catch(function(){
-      reactNote.textContent = "Mic unavailable in this preview — showing a simulated pulse. On the real frame it runs off the onboard mic.";
+      reactNote.textContent = "The microphone was refused or not found — showing a simulated pulse.";
     });
   });
 
@@ -583,7 +616,9 @@
     satVal.textContent = Math.round(state.sat) + '%';
     spectrumToggle.checked = state.spectrum;
     powerBtn.setAttribute('aria-pressed', state.power ? 'true':'false');
-    if(state.motion==='flash' && flashHz() > 3){
+    if(state.motion==='flash' && state.publicMode){
+      motionNote.textContent = MOTION_NOTES.flash + ' Public mode keeps it at 3 flashes a second or less.';
+    } else if(state.motion==='flash' && flashHz() > 3){
       motionNote.innerHTML = MOTION_NOTES.flash
         + ' <b>' + flashHz().toFixed(1) + ' Hz is above the 3-per-second guidance</b> — the band that can'
         + ' trigger seizures in photosensitive people, worst around 15–20 Hz. Fine for a club with a sign'
@@ -606,21 +641,33 @@
 
   // The state WLED actually understands. Factored out so the panel you read and
   // the bytes that go down the wire can never describe two different frames.
+  // WLED's strobe repeats every (255 - speed)*20 + 48 ms, so our rate can be
+  // asked for exactly. Rounded down: never faster than what the panel says.
+  function wledSpeed(){
+    if(state.motion !== 'flash') return Math.round(state.speed/100*255);
+    return Math.max(0, Math.min(255, Math.floor(255 - (1000/flashHz() - 48)/20)));
+  }
   function wledState(){
     var cols = washedStops().slice(0,3).map(hexToRgb);
     while(cols.length<3) cols.push([0,0,0]);
+    // WLED reads "on, brightness 0" as a toggle and comes back at its previous
+    // brightness, so 0 % has to be sent as off.
+    var bri = Math.round(state.brightness/100*255);
+    // Its rainbow effect only looks at our colours when told to build a palette
+    // from them: 4 is "primary, secondary, tertiary", 0 is the plain rainbow.
+    var ownColours = state.motion==='sweep' && !(currentStops() === RAINBOW && state.sat >= 100);
     return {
-      on: state.power,
-      bri: Math.round(state.brightness/100*255),
+      on: state.power && bri > 0,
+      bri: bri,
       transition: 4,
       seg: [0,1,2,3].map(function(i){
         return {
-          id:i, start:i*state.perSide, stop:(i+1)*state.perSide,
+          id:i,                            // where a side starts and stops is wiring, not a look
           col: cols,
           fx: FX_INDEX[state.motion],
-          sx: Math.round(state.speed/100*255),
+          sx: wledSpeed(),
           ix: Math.round(state.amount/100*255),
-          pal: 0
+          pal: ownColours ? 4 : 0
         };
       })
     };
@@ -745,9 +792,11 @@
   var stripPreset=$('stripPreset'), sideCmEl=$('sideCm'), perSideEl=$('perSide'), cobToggle=$('cobToggle');
   var totalPx=$('totalPx'), pitchPx=$('pitchPx'), ledCount=$('ledCount'), ledsPer=$('ledsPer');
   var diffuseToggle=$('diffuseToggle');
+  var publicToggle=$('publicToggle'), publicNote=$('publicNote');
   var hostName=$('hostName'), hostEcho=$('hostEcho');
   var liveCard=$('liveCard'), liveOn=$('liveOn'), liveStreamEl=$('liveStream'),
       liveWled=$('liveWled'), liveRate=$('liveRate'), liveLeds=$('liveLeds'),
+      liveWarn=$('liveWarn'), liveWarnText=$('liveWarnText'), liveMatch=$('liveMatch'),
       liveSegs=$('liveSegs'), devStatus=$('devStatus');
   var shotDelay=$('shotDelay'), shotHold=$('shotHold'), startShot=$('startShot');
   var shot=$('shot'), shotCount=$('shotCount');
@@ -789,7 +838,7 @@
     if(!act) return;
     setKebab(false);
     if(act==='save'){ openDrawer('scenes'); sceneName.focus(); }
-    if(act==='json'){ copyJson(); }
+    if(act==='json'){ copyBtn.click(); }
     if(act==='reset'){ applyLook({}); }
   });
 
@@ -854,6 +903,7 @@
     setPixelCount(state.perSide * 4);
     if(three.ready) rebuildGeometry();
     syncUI();
+    liveCheck();
   }
   stripPreset.addEventListener('change', function(){
     var parts = String(stripPreset.value).split(':');
@@ -866,7 +916,7 @@
     if(state.density > 0) perSideEl.value = Math.max(4, Math.round((+sideCmEl.value||150)/100 * state.density));
     pushFrameSetup();
   });
-  perSideEl.addEventListener('change', function(){ state.density = 0; stripPreset.value = '0'; pushFrameSetup(); });
+  perSideEl.addEventListener('change', function(){ state.density = 0; state.ledsPerM = 0; stripPreset.value = '0:0'; pushFrameSetup(); });
   document.querySelectorAll('.seg-btn[data-layout]').forEach(function(b){
     b.addEventListener('click', function(){
       state.layout = b.dataset.layout;
@@ -875,6 +925,7 @@
   });
   cobToggle.addEventListener('change', pushFrameSetup);
   diffuseToggle.addEventListener('change', pushFrameSetup);
+  publicToggle.addEventListener('change', function(){ state.publicMode = publicToggle.checked; syncUI(); });
 
   // ---------- the live link ----------
   // Only ever attempted over plain http, and that guard is the whole design.
@@ -884,7 +935,9 @@
   // cases there is nothing to try, nothing fails, and this stays a simulator.
   // Served by bridge.py on your own machine, the same page grows a live link.
   var bridge = { up:false, on:false, stream:false, busy:false,
-                 last:0, sent:0, err:0, mark:0, count:0 };
+                 last:0, sent:0, err:0, mark:0, count:0,
+                 host:'', link:false, fail:false, asking:false, px:0, ver:'', locked:false };
+  var SIDE_NAMES = ['top','right','bottom','left'];
 
   function liveInit(){
     if(location.protocol !== 'http:') return;
@@ -893,29 +946,76 @@
       .then(function(j){
         if(!j || !j.bridge) return;
         bridge.up = true;
+        bridge.host = j.wled || 'the controller';
+        if(j.public){ bridge.locked = true; state.publicMode = true; syncUI(); }   // bridge.py --public
         liveCard.hidden = false;
-        liveWled.textContent = j.offline ? 'no controller' : (j.wled || 'connected');
-        devStatus.textContent = j.offline
-          ? 'Bridge running, no controller attached.'
-          : 'Bridge running — ' + j.wled + ' is reachable from here.';
         if(!hostName.value && j.wled) { hostName.value = j.wled; hostEcho.textContent = j.wled; }
-        if(!j.offline) liveInfo();
+        liveLink(!j.offline);
+        liveInfo();
+        // Keep asking. The frame may be switched on after this page is opened,
+        // and pixels go out over UDP, which never says that nobody is listening.
+        setInterval(function(){ if(!document.hidden) liveInfo(); }, 10000);
       })
       .catch(function(){ /* no bridge on the other end; stay exactly as we were */ });
   }
 
+  function liveLink(ok){
+    if(ok && (bridge.fail || !bridge.link)) livePush();     // it is back: bring it up to date
+    bridge.link = ok;
+    liveWled.textContent = ok ? bridge.host : 'no controller';
+    devStatus.textContent = ok
+      ? 'Bridge running — ' + bridge.host + ' is reachable from here.'
+      : 'Bridge running, but ' + bridge.host + ' does not answer.';
+    if(!ok){ bridge.px = 0; liveLeds.textContent = '—'; }
+    liveCheck();
+  }
+
   function liveInfo(){
+    if(bridge.asking) return;
+    bridge.asking = true;
     fetch('/api/info', { cache:'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){
-        if(!j) return;
-        var n = j.leds && j.leds.count;
-        liveLeds.textContent = n ? (n + ' px · WLED ' + (j.ver||'')) : '—';
-        // A mismatch here is the single most likely reason the real frame looks
-        // wrong, so say so rather than letting it be discovered at the bench.
-        if(n && n !== LEDS) liveLeds.textContent += '  ✱ page says ' + LEDS;
+        if(j){ bridge.px = (j.leds && j.leds.count) || 0; bridge.ver = j.ver || ''; }
+        liveLink(!!j);
       })
-      .catch(function(){});
+      .catch(function(){ liveLink(false); })
+      .then(function(){ bridge.asking = false; });
+  }
+
+  // The page and the controller have to agree on the pixel count before anything
+  // that addresses pixels by number may go out. A mismatch is the most likely
+  // reason the real frame looks wrong, so it stops the stream and the segment
+  // button, says so, and offers the fix.
+  function liveMismatch(){ return !!bridge.px && bridge.px !== LEDS; }
+  function liveCheck(){
+    if(!bridge.up) return;
+    var bad = liveMismatch(), side = bridge.px/4;
+    if(bridge.px) liveLeds.textContent = bridge.px + ' px · WLED ' + bridge.ver;
+    if(bad && bridge.stream){ bridge.stream = false; liveStreamEl.checked = false; }
+    liveStreamEl.disabled = bad;
+    if(!liveSegs.dataset.busy) liveSegs.disabled = bad;
+    liveWarn.hidden = !bad;
+    if(bad){
+      var fits = side === Math.floor(side) && side >= 4 && side <= 150;
+      liveWarnText.textContent = 'This page is set to ' + LEDS + ' pixels and the controller has ' + bridge.px
+        + '. Streaming and writing segments wait until they agree.'
+        + (fits ? '' : ' Check the LED outputs in WLED: four equal sides were expected.');
+      liveMatch.hidden = !fits;
+      liveMatch.textContent = 'Use ' + side + ' pixels a side';
+    }
+    liveSay();
+  }
+  function liveSay(){
+    liveRate.textContent = !bridge.on ? 'idle'
+      : !bridge.link || bridge.fail ? 'not reaching the frame'
+      : bridge.stream ? (state.power ? 'streaming' : 'off') : 'following this page';
+  }
+
+  function livePost(body){
+    return fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'},
+                                 body: JSON.stringify(body) })
+      .then(function(r){ return r.ok; }, function(){ return false; });
   }
 
   var liveTimer = null;
@@ -926,15 +1026,18 @@
   }
   function liveSend(){
     if(!bridge.up || !bridge.on) return;
-    fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'},
-                          body: JSON.stringify(wledState()) })
-      .then(function(r){ if(!r.ok) bridge.err++; })
-      .catch(function(){ bridge.err++; });
+    livePost(wledState()).then(function(ok){ bridge.fail = !ok; liveSay(); });
   }
 
+  // Dimming belongs to WLED's master brightness, always, streaming or not: every
+  // state this page sends carries it. So the pixels go out with this page's own
+  // brightness divided back out. Were they dimmed here too the frame would sit at
+  // brightness squared, and opening the master up to compensate would leave the
+  // frame at full the moment the stream stopped: tab closed, phone locked.
   var streamBuf = null;
   function liveStream(now){
     if(!bridge.up || !bridge.on || !bridge.stream) return;
+    if(!state.power || state.brightness <= 0) return;   // off is off; WLED has been told
     if(now - bridge.last < 33) return;        // 30 a second; the eye cannot use more
     // One request in flight at a time. If the network is slower than the frame
     // rate the right thing is to DROP frames, not to queue them — a queue turns
@@ -942,10 +1045,11 @@
     if(bridge.busy) return;
     bridge.last = now;
     if(!streamBuf || streamBuf.length !== LEDS*3) streamBuf = new Uint8Array(LEDS*3);
+    var up = 1/pageBrightness();
     for(var i=0;i<LEDS;i++){
-      streamBuf[i*3]   = pxR[i];
-      streamBuf[i*3+1] = pxG[i];
-      streamBuf[i*3+2] = pxB[i];
+      streamBuf[i*3]   = Math.min(255, pxR[i]*up);
+      streamBuf[i*3+1] = Math.min(255, pxG[i]*up);
+      streamBuf[i*3+2] = Math.min(255, pxB[i]*up);
     }
     bridge.busy = true;
     fetch('/api/pixels', { method:'POST', headers:{'Content-Type':'application/octet-stream'},
@@ -955,48 +1059,58 @@
       .then(function(){ bridge.busy = false; });
     if(now - bridge.mark > 1000){
       var fps = Math.round((bridge.sent - bridge.count) * 1000 / (now - bridge.mark));
-      liveRate.textContent = fps + ' fps' + (bridge.err ? '  ·  ' + bridge.err + ' dropped' : '');
+      if(bridge.link) liveRate.textContent = fps + ' fps' + (bridge.err ? '  ·  ' + bridge.err + ' dropped' : '');
+      else liveSay();
       bridge.mark = now; bridge.count = bridge.sent;
     }
   }
 
-  if(liveOn) liveOn.addEventListener('change', function(){
+  liveOn.addEventListener('change', function(){
     bridge.on = liveOn.checked;
-    if(bridge.on) liveSend();
-    else liveRate.textContent = 'idle';
+    if(!bridge.on){ bridge.stream = false; liveStreamEl.checked = false; }
+    liveSend();
+    liveSay();
   });
-  if(liveStreamEl) liveStreamEl.addEventListener('change', function(){
-    bridge.stream = liveStreamEl.checked;
-    if(bridge.stream){
-      if(!liveOn.checked){ liveOn.checked = true; bridge.on = true; }
-      // The pixels we send already have this page's brightness baked into them.
-      // WLED would then multiply by its own master brightness, so the frame
-      // would sit at brightness squared. Open it right up and let this page be
-      // the only thing dimming anything.
-      fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'},
-                            body: JSON.stringify({ on:true, bri:255, transition:0 }) })
-        .catch(function(){});
-    } else {
-      liveRate.textContent = 'idle';
-      liveSend();                            // hand the frame back to WLED's effects
-    }
+  liveStreamEl.addEventListener('change', function(){
+    bridge.stream = liveStreamEl.checked && !liveMismatch();
+    liveStreamEl.checked = bridge.stream;
+    if(bridge.stream && !bridge.on){ liveOn.checked = true; bridge.on = true; }
+    bridge.err = 0;
+    liveSend();
+    liveSay();
   });
-  if(liveSegs) liveSegs.addEventListener('click', function(){
-    // Writes the four sides into the controller as segments. Run once after
-    // wiring, and again whenever the pixel count changes.
-    var segs = [0,1,2,3].map(function(i){
-      return { id:i, start:i*state.perSide, stop:(i+1)*state.perSide, on:true };
+  liveMatch.addEventListener('click', function(){
+    var side = bridge.px/4, preset = null;
+    // name the strip as well when the count is one the list knows at this length
+    [].forEach.call(stripPreset.options, function(o){
+      var d = +o.value.split(':')[0];
+      if(!preset && d && Math.round(state.sideCm/100 * d) === side) preset = o.value;
     });
-    if(liveSegs.disabled) return;           // one write per press, whatever the browser does
+    stripPreset.value = preset || '0:0';
+    state.density = preset ? +preset.split(':')[0] : 0;
+    state.ledsPerM = preset ? +preset.split(':')[1] : 0;
+    perSideEl.value = side;
+    pushFrameSetup();
+  });
+  liveSegs.addEventListener('click', function(){
+    // Writes the four sides into the controller as segments, named, and removes
+    // any others — the same thing frame.py --setup does. A changed look never
+    // touches the layout; this button is the only thing here that does.
+    if(liveSegs.disabled || liveMismatch()) return;   // one write per press, whatever the browser does
+    var segs = [];
+    for(var i=0;i<16;i++) segs.push(i < 4
+      ? { id:i, start:i*state.perSide, stop:(i+1)*state.perSide, n:SIDE_NAMES[i], on:true }
+      : { id:i, stop:0 });
+    liveSegs.dataset.busy = '1';
     liveSegs.disabled = true;
     liveSegs.textContent = 'Writing…';
-    fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'},
-                          body: JSON.stringify({ seg: segs }) })
-      .then(function(r){ liveSegs.textContent = r.ok ? 'Written' : 'Failed — is it reachable?'; })
-      .catch(function(){ liveSegs.textContent = 'Failed — is it reachable?'; })
-      .then(function(){ setTimeout(function(){
-        liveSegs.disabled = false;
-        liveSegs.textContent = 'Write the four segments'; }, 2200); });
+    livePost({ seg: segs }).then(function(ok){
+      liveSegs.textContent = ok ? 'Written' : 'Failed — is it reachable?';
+      setTimeout(function(){
+        delete liveSegs.dataset.busy;
+        liveSegs.disabled = liveMismatch();
+        liveSegs.textContent = 'Write the four segments'; }, 2200);
+    });
   });
 
   // ---------- device ----------
@@ -1038,16 +1152,6 @@
   }
   startShot.addEventListener('click', runShot);
 
-  function copyJson(){
-    var text = jsonBlock.textContent;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){
-        copyStatus.textContent = 'copied';
-        setTimeout(function(){ copyStatus.textContent=''; }, 1600);
-      }, function(){});
-    }
-  }
-
   function syncMenuUI(){
     var pitch = state.sideCm / state.perSide;
     totalPx.textContent = LEDS;
@@ -1057,6 +1161,9 @@
     ledsPer.textContent = state.ledsPerM ? Math.round(totalLeds/LEDS) : '—';
     cobToggle.checked = state.cob;
     diffuseToggle.checked = state.diffuse;
+    publicToggle.checked = state.publicMode;
+    publicToggle.disabled = bridge.locked;
+    publicNote.hidden = !bridge.locked;
     if(document.activeElement !== sideCmEl) sideCmEl.value = state.sideCm;
     if(document.activeElement !== perSideEl) perSideEl.value = state.perSide;
     stripPreset.value = (state.density||0) + ':' + (state.ledsPerM||0);

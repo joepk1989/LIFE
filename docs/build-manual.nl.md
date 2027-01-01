@@ -14,7 +14,7 @@ Zelfde frame, zelfde karkas, zelfde controller, zelfde bedrading, zelfde softwar
 
 - Pixels: 540 · 135 per zijde
 - Voeding: Mean Well HDR-60-5
-- Helderheidsbegrenzer: AAN · 6000 mA
+- Helderheidsbegrenzer: AAN · 5000 mA
 - Kost je: niets extra aan LED’s
 
 **Build B · het frame dat het wordt — 24 V FCOB WS2814 RGBW**
@@ -24,7 +24,7 @@ Zelfde frame, zelfde karkas, zelfde controller, zelfde bedrading, zelfde softwar
 - Helderheidsbegrenzer: UIT
 - Kost je: twee rollen van 5 m en een voeding
 
-> **Waar elk van beide staat.** Build B wordt beslist in § 01, en zijn cijfers staan naast die van Build A in § 09 (WLED-instellingen), § 11 (vermogensbudget) en § 12 (materiaallijst). Al het andere — het draadregister, beide tekeningen, de bouwstappen en de storingstabel — is geschreven in **de getallen van Build A**, want dat is het frame dat voor je staat. Wat er verandert als je naar B gaat zijn de strip, de voeding en die drie secties; niets anders in deze handleiding.
+> **Waar elk van beide staat.** Build B wordt beslist in § 01, en zijn cijfers staan naast die van Build A in § 09 (WLED-instellingen), § 11 (vermogensbudget) en § 12 (materiaallijst). Al het andere — het draadregister, beide tekeningen, de bouwstappen en de storingstabel — is geschreven in **de getallen van Build A**, want dat is het frame dat voor je staat. Wat er verandert als je naar B gaat zijn de strip, de voeding met zijn netkant (§ 03, correctie 04: een geaarde kast, een zwaardere zekering in de inlaat, een spanningsschakelaar om te controleren) en die drie secties.
 
 ### 01 · Kies eerst de strip
 
@@ -48,7 +48,7 @@ Dit is de strip van **Build B** — het frame waar je op uitkomt. Build A, het p
 - Stroom bij vol: 9,0 A
 - Per zijde: 2,25 A
 
-Neem de **24 V**. Je wint bijna niets met de 9 mm fijnere steek van 12 V, en je betaalt ervoor met bijna dubbele stroom — dikkere draad, meer spanningsval over 1,5 m, meer warmte in elke klem. Het ene getal waar je je op moet voorbereiden: **84 pixels, geen honderden**. COB-strips schakelen hun LED's in serie-groepjes om aan de voedingsspanning te komen, dus één adresseerbare pixel is een stuk van 7 cm. Het licht is doorlopend; de *controle* erover is grofkorrelig. Op 150 cm zijn dat nog altijd 21 stappen verloop per zijde en een spark ter grootte van een vuist — prima — maar het is een kwart van wat de mock-up van de controller aanneemt, dus zet dat getal eerlijk in WLED en in de app.
+Neem de **24 V**. Je wint bijna niets met de 9 mm fijnere steek van 12 V, en je betaalt ervoor met bijna dubbele stroom — dikkere draad, meer spanningsval over 1,5 m, meer warmte in elke klem. Het ene getal waar je je op moet voorbereiden: **84 pixels, geen honderden**. COB-strips schakelen hun LED's in serie-groepjes om aan de voedingsspanning te komen, dus één adresseerbare pixel is een stuk van 7 cm. Het licht is doorlopend; de *controle* erover is grofkorrelig. Op 150 cm zijn dat nog altijd 21 stappen verloop per zijde en een spark ter grootte van een vuist — prima. De controller-app begint op dit getal; zet hem voor Build A op 135 per zijde.
 
 Controleer de knipsteek op precies de rol die je bestelt; die verschilt tussen producten binnen dezelfde familie. Je hebt **twee rollen van 5 m** nodig — uit één rol komen drie strengen van 150 cm en je hebt er vier nodig.
 
@@ -58,7 +58,7 @@ Controleer de knipsteek op precies de rol die je bestelt; die verschilt tussen p
 
 ### 02 · Build A — het frame op ware grootte, nu
 
-Het frame is 150 cm; dat is het uitgangspunt, geen variabele. **De strip heb je al en hij zit al in het profiel** — vier strengen, klaar om aan te sluiten — dus Build A kost je verder niets aan LED’s. Je hebt deze week een frame op ware grootte dat volledig werkt, op een voeding die je al bezit, met zes keer de pixeldichtheid van de uiteindelijke build. Alles behalve de strip en de voeding gaat rechtstreeks mee naar Build B: het karkas, de controller, de bedrading, de kast, de software. De profielen gaan ook mee *als* hun binnenmaat een COB van 10 mm aankan — meet het profiel voordat je dat aanneemt. Die ene maat is het verschil tussen een strip verwisselen en alle vier de zijden opnieuw monteren.
+Het frame is 150 cm; dat is het uitgangspunt, geen variabele. **De strip heb je al en hij zit al in het profiel** — vier strengen, klaar om aan te sluiten — dus Build A kost je verder niets aan LED’s. Je hebt deze week een frame op ware grootte dat volledig werkt, op een voeding die je al bezit, met zes keer de pixeldichtheid van de uiteindelijke build. Alles behalve de strip, de voeding en de netkant van de voeding gaat rechtstreeks mee naar Build B: het karkas, de controller, de DC-bedrading, de software. De LRS heeft een eigen, geaarde kast nodig (§ 12). De profielen gaan ook mee *als* hun binnenmaat een COB van 10 mm aankan — meet het profiel voordat je dat aanneemt. Die ene maat is het verschil tussen een strip verwisselen en alle vier de zijden opnieuw monteren.
 
 | Build A              | Waarde                  | Toelichting                                                                                                                            |
 |----------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
@@ -67,15 +67,17 @@ Het frame is 150 cm; dat is het uitgangspunt, geen variabele. **De strip heb je 
 | Pixels               | 540                     | 135 per zijde, steek 1,1 cm — tegenover 21 per zijde bij de 24 V COB                                                                   |
 | Voeding              | HDR-60-5                | **in bezit** · 5 V · 6,5 A · 32,5 W, DIN-rail, afgeschermde klemmen                                                                    |
 | Verbruik bij vol wit | 32,4 A                  | 540 × 60 mA — vijf keer wat de voeding levert                                                                                          |
-| Bruikbaar plafond    | ≈20 % wit               | verzadigde kleuren gaan veel helderder; alleen wit wordt begrensd                                                                      |
+| Bruikbaar plafond    | ≈15 % wit               | verzadigde kleuren gaan veel helderder; alleen wit wordt begrensd                                                                      |
 | Bedrading            | 4 × 1,5 m               | één streng per zijde, elk gevoed vanaf zijn eigen uitgang                                                                              |
-| Bijvoeden            | als de uiteinden zakken | 1,5 m op 5 V is grensgeval — voed dan ook het verre eind van een streng                                                                |
+| Bijvoeden            | nodig                   | 1,5 m op 5 V zakt zichtbaar weg — voed ook het verre eind van elke streng (§ 06)                                                       |
 
-> **Zet de helderheidsbegrenzer hier AAN.** Het omgekeerde van het advies bij Build B, en met goede reden: de rekenwijze van ABL is gebouwd rond 5 V-strips, dus hier klopt hij. Zet de maximale stroom op **6000 mA** — met ruimte over voor de ESP32 op dezelfde voeding — en WLED begrenst de helderheid zelf in plaats van weg te zakken.
+> **Zet de helderheidsbegrenzer hier AAN.** Het omgekeerde van het advies bij Build B, en met goede reden: deze voeding is vijf keer kleiner dan wat de strip kan vragen. Zet de maximale stroom op **5000 mA**, als 4 × 1250 mA per uitgang (§ 08, stap 06), en WLED begrenst de helderheid zelf in plaats van weg te zakken. Waarom 5000 en geen 6000: 6000 mA is 92 % van de 6,5 A van de voeding, continu, in een dichte kast, met de ESP32 op dezelfde 5 V. Met 5000 mA draait de voeding op zo'n 77 % en blijft hij koel genoeg om een hele avond aan te staan.
 
 > **Tel de LED’s voordat je iets instelt.** De advertentie zegt zowel “90 LED’s/m” als “100 pixels/m”, en dat kan niet allebei kloppen — bij WS2813 is één LED één pixel. Tel de LED’s in 10 cm en vermenigvuldig; dat getal gaat in WLED, niet wat de advertentie beweert. Je koopt van deze strip niets meer bij: de vier strengen zijn al geknipt en zitten in de profielen.
 
-Twee dingen kan deze build niet. Mensen warm fotograferen — WS2813 is RGB, dus zijn wit wordt uit drie kleuren gemengd en oogt dun en iets groenig op de huid. En met 32 W tegenover de 120 W van Build B is het een sfeerlicht voor een donkere ruimte, geen fel licht; dat past bij de referentiefoto’s maar niet bij een verlichte ruimte. Koop géén grotere 5 V-voeding om dat op te lossen: dat is 30 A voeding voor een strip die je gaat vervangen. Steek dat geld in de COB en leef met het plafond.
+> **Bekijk de resolutie van Build B voordat je de strip koopt.** Zodra Build A brandt (§ 08), open je in WLED elk van de vier segmenten en zet je **Grouping** op **6**. Zes van je pixels van 1,1 cm bewegen dan als één blok van 6,7 cm — 22½ blok per zijde, zo dicht bij de 21 blokken van 7,1 cm van Build B als 135 toelaat. Laat de sweep, de komeet en de sparkle lopen en bekijk het frame vanaf de plek waar mensen gaan staan. Zijn de stappen in het verloop en de grootte van een vonk acceptabel, dan is het frame met 84 pixels dat ook; zo niet, dan weet je het voor de prijs van één instelling in plaats van twee rollen. Zet Grouping daarna terug op 1.
+
+Twee dingen kan deze build niet. Mensen warm fotograferen — WS2813 is RGB, dus zijn wit wordt uit drie kleuren gemengd en oogt dun en iets groenig op de huid. En met 25 W tegenover de 120 W van Build B is het een sfeerlicht voor een donkere ruimte, geen fel licht; dat past bij de referentiefoto’s maar niet bij een verlichte ruimte. Koop géén grotere 5 V-voeding om dat op te lossen: dat is 30 A voeding voor een strip die je gaat vervangen. Steek dat geld in de COB en leef met het plafond.
 
 Wil je liever niets uitgeven aan een strip die je toch afdankt, dan is het alternatief: knip er een meter af voor de werkbank, bewijs de software daarop, en bouw het frame in één keer in RGBW. Je verliest de speeltuin op ware grootte; je bespaart de bijkoop.
 
@@ -85,7 +87,7 @@ Wat er veranderd is tussen het plan dat je schreef en dat in deze handleiding, e
 
 #### 01 · COB gaat niet om een hoek — dwing hem er dus niet toe
 
-Vier losse strips van 150 cm, één per zijde, elk op zijn eigen uitgang van de Dig-Quad. Er gaat geen data om een hoek, alleen stroom — en elke zijde wordt vanzelf een WLED-segment, precies zoals de app al over het frame denkt. Hiermee is Dig-Uno tegenover Dig-Quad beslist: neem de **Quad**.  
+Vier losse strips van 150 cm, één per zijde, elk op zijn eigen uitgang van de Dig-Quad. Geen strip geeft zijn data door om een hoek; elke zijde heeft zijn eigen toevoer vanuit de kast — en elke zijde wordt vanzelf een WLED-segment, precies zoals de app al over het frame denkt. Hiermee is Dig-Uno tegenover Dig-Quad beslist: neem de **Quad**.  
 → § 06 — de pijl, en de vier hoeken
 
 #### 02 · Eén voeding, geen vier
@@ -96,17 +98,19 @@ In het v1.0-plan stond een Mean Well per zijde. Gebruik er één — en de reden
 #### 03 · Zet de spanning in omgekeerde volgorde op
 
 Jouw stap 2 begint met de voeding op 230 V aansluiten. Maak daar de **laatste** handeling van, niet de eerste. Bedraad de DC-kant helemaal, controleer de polariteit op elke klem, en zet dan pas spanning erop.  
-→ § 08 — stap 07
+→ § 08 — stap 10
 
-#### 04 · De LRS is een open voeding
+#### 04 · De twee voedingen zijn verschillend gebouwd — behandel ze ook verschillend
 
-Mean Well LRS-units hebben van huis uit blootliggende 230 V-schroefklemmen; ze zijn bedoeld om in een kast te worden ingebouwd. In een kunstwerk waar publiek in gaat staan: gesloten kast, trekontlaste IEC-inlaat, **aluminium profielen geaard**, groep met aardlekschakelaar. Laat een elektricien er één keer naar kijken voordat dit ergens publiek staat.  
+**Build B — de LRS is een open voeding.** Mean Well LRS-units hebben van huis uit blootliggende 230 V-schroefklemmen en een aardklem (FG); ze zijn bedoeld om in een kast te worden ingebouwd, met die aardklem aangesloten. **Build A — de HDR-60-5 is dat niet.** Het is een DIN-railvoeding in klasse II: afgedekte klemmen en helemaal geen aardklem, dus via hem wordt niets in de kast geaard. Wat beide builds delen, in een kunstwerk waar publiek in gaat staan: gesloten kast, trekontlaste IEC-inlaat, **aluminium profielen geaard**, groep met aardlekschakelaar. Laat een elektricien er één keer naar kijken voordat dit ergens publiek staat.
+
+**Nog twee dingen bij de LRS, voordat hij ooit netspanning ziet.** Zoek de keuzeschakelaar 115/230 V op de zijkant en controleer dat hij op **230 V** staat: op 115 V maakt een Europees stopcontact hem kapot. En de T1A-zekering in de inlaat hoort bij de kleine HDR; de LRS trekt veel meer, dus neem de zekeringwaarde uit het datablad van Mean Well (reken op iets als T3,15A tot T4A).  
 → § 06 — de aardleiding
 
-#### 05 · De helderheidsbegrenzer van WLED klopt bij de ene build en niet bij de andere
+#### 05 · De helderheidsbegrenzer van WLED is bij de ene build nodig en bij de andere niet
 
-**Aan** op 6000 mA bij Build A, waar de voeding met opzet kleiner is dan het worstcase. **Uit** bij Build B, waar dezelfde rekensom zinloos is en de voeding het echte worstcase gewoon dekt.  
-→ § 08 — stap 09
+**Aan** op 5000 mA bij Build A, waar de voeding met opzet kleiner is dan het worstcase. **Uit** bij Build B, waar de voeding het echte worstcase gewoon dekt. De begrenzer zou daar ook werken — hij vermenigvuldigt een aantal milliampère per pixel, bij welke spanning dan ook — maar er valt niets meer te beschermen.  
+→ § 08 — stap 06
 
 #### 06 · De Pi houdt het licht niet tegen
 
@@ -123,30 +127,30 @@ In je notitie staat: LED's naar binnen of naar de muur richten. Dat zijn twee ve
 
 Voordat één kabel logisch wordt, moet dit dat zijn. Het is het verschil tussen bedraden volgens instructie en bedraden met begrip.
 
-Je strip is geen lamp. Het zijn **540 kleine computertjes op een rij**, elk met een rode, een groene en een blauwe LED en een chip die maar één ding kan: luisteren.
+Je strip is geen lamp. Het zijn **540 kleine computertjes in vier rijen van 135**, één rij per zijde en per uitgang, elk met een rode, een groene en een blauwe LED en een chip die maar één ding kan: luisteren.
 
-![Diagram: the controller sends 540 packets of 24 bits down one wire; each pixel keeps the first packet and forwards the rest](images/build-manual-nl-1.svg)
+![Diagram: één uitgang stuurt 135 pakketjes van 24 bits over één draad; elke pixel houdt het eerste pakketje en geeft de rest door](images/build-manual-nl-1.svg)
 
-De controller stuurt één lange stoot over één draad: 24 bits voor pixel 1, dan 24 voor pixel 2, en zo 540 keer. Elke chip slikt de eerste 24 bits die hij hoort, zet zijn eigen drie LED's op die helderheid, en geeft al het overige door aan zijn buurman. Er is geen adressering, geen antwoord, geen bevestiging. **De plek van een pixel in de rij is zijn enige identiteit.**
+Elke uitgang stuurt één lange stoot over één draad: 24 bits voor pixel 1, dan 24 voor pixel 2, en zo 135 keer — en alle vier de uitgangen doen dat tegelijk. Elke chip slikt de eerste 24 bits die hij hoort, zet zijn eigen drie LED's op die helderheid, en geeft al het overige door aan zijn buurman. Er is geen adressering, geen antwoord, geen bevestiging. **De plek van een pixel in de rij is zijn enige identiteit.**
 
-- **De strip werkt maar één kant op.** Dat betekenen die kleine pijltjes die erop gedrukt staan. Voer je data aan de verkeerde kant in, dan staat pixel 540 te luisteren aan een deur waar niemand op klopt.
-- **Eén dode chip doodt alles wat erachter zit.** Niet omdat de stroom stopt — omdat het bericht stopt. Gaat zijde twee vanaf de negentigste LED donker, dan zoek je één kapotte chip, geen bedradingsfout.
-- **Het aantal moet exact kloppen.** Zeg je WLED 540 terwijl het er 500 zijn, dan vallen de laatste 40 pakketjes aan het eind van de strip het niets in. Zeg je 500 terwijl het er 540 zijn, dan krijgen de laatste veertig pixels nooit iets te horen en blijven ze donker.
+- **De strip werkt maar één kant op.** Dat betekenen die kleine pijltjes die erop gedrukt staan. Voer je data aan de verkeerde kant in, dan staat pixel 135 te luisteren aan een deur waar niemand op klopt.
+- **Een breuk in de keten doodt alles wat erachter zit.** Niet omdat de stroom stopt — omdat het bericht stopt. Gaat zijde twee vanaf de negentigste LED donker, kijk dan op die plek. Bij WS2813 brengt de reservelijn het bericht voorbij één dode chip (§ 05), dus een donkere staart betekent een kapotte verbinding, twee dode chips naast elkaar, of een strip die eigenlijk een WS2812 is.
+- **Het aantal moet exact kloppen.** Zeg je WLED 135 terwijl het er 125 zijn, dan vallen de laatste 10 pakketjes aan het eind van de strip het niets in. Zeg je 125 terwijl het er 135 zijn, dan krijgen de laatste tien pixels nooit iets te horen en blijven ze donker.
 - **Over timing valt niet te onderhandelen.** Een nul en een één zijn dezelfde puls van 1,25 µs met een andere vorm — zo'n 400 nanoseconden verschil. Er is geen klokdraad die beide kanten gelijk houdt, dus de strip vertrouwt blind op de stopwatch van de controller.
 
 > **Verder lezen — waarom dit de Raspberry Pi uitsluit**
 >
-> 400 nanoseconden is ongeveer de tijd die licht nodig heeft om een kamer over te steken. Om dat vol te houden mag een chip op dat moment helemaal niets anders doen.
+> 400 nanoseconden is de tijd waarin licht 120 meter aflegt. Om dat vol te houden mag een chip op dat moment helemaal niets anders doen.
 >
 > De ESP32 op je Dig-Quad heeft daar speciale hardware voor — hij klokt de pulsen uit een randapparaat terwijl de processor gewoon doorgaat met andere dingen. Hij kan niet onderbroken worden, omdat de processor het werk niet doet.
 >
-> Een Raspberry Pi draait Linux, en dat is gebouwd om *eerlijk* te zijn, niet om *stipt* te zijn. Hij pauzeert je programma zonder aarzelen een halve milliseconde voor de netwerkkaart. Een halve milliseconde is vierhonderd pixels onzin.
+> Een Raspberry Pi draait Linux, en dat is gebouwd om *eerlijk* te zijn, niet om *stipt* te zijn. Hij pauzeert je programma zonder aarzelen een halve milliseconde voor de netwerkkaart. Een halve milliseconde is vierhonderd bits — zo'n zeventien pixels onzin, en alles erachter uit de pas.
 >
 > Vandaar de taakverdeling: **de controller maakt licht, de Pi neemt beslissingen.** In fase 2 kijkt de Pi naar een camera en zegt “warmer, feller, van links” — en de ESP32 vertaalt dat naar 12.960 precies gevormde pulsen.
 
 **540 — Pixels** · 135 per zijde, bij 90 LED's per meter. Tel ze in 10 cm om het zeker te weten.
 
-**16.2 ms — Per beeld** · 12.960 bits van elk 1,25 µs. Je plafond ligt rond de 60 beelden per seconde.
+**≈ 4 ms — Per beeld** · 135 pixels × 24 bits van 1,25 µs op elke uitgang. De vier uitgangen zenden tegelijk, dus de langste streng bepaalt de tijd, niet alle 540 pixels achter elkaar. Dat zou ruim 200 beelden per seconde toelaten; de eigen verversingssnelheid van WLED (standaard 42 per seconde) is de echte grens, niet de draad.
 
 **32 A — Zonder begrenzing** · Wat 540 RGB-pixels op vol wit zouden trekken als niets ze tegenhield.
 
@@ -208,7 +212,7 @@ Dit is het register. De kleurbalkjes zijn de echte mantelkleuren, zodat je ze ku
 
 `IEC C14-inlaat → HDR-60-5 · L`
 
-Dit is de gevaarlijke. Hij brengt de 230 V vanuit de muur naar de voeding. **De zekering in de IEC-inlaat zit in deze ader**, zodat een storing als eerste de fase onderbreekt.
+Dit is de gevaarlijke. Hij brengt de 230 V vanuit de muur naar de voeding. **De zekering in de IEC-inlaat zit in deze ader.** Lees dat niet als “een doorgebrande zekering maakt de kast veilig”: een Nederlandse stekker past er op twee manieren in, dus deze draad kan de nul blijken te zijn. Trek altijd de stekker eruit.
 
 ##### Nul — blauw · 1,0 mm²
 
@@ -218,13 +222,16 @@ De terugweg. Stroom die er via bruin in gaat, komt er via blauw weer uit — **p
 
 ##### Aarde — geel/groen · 1,5 mm²
 
-`aardpen IEC → aardbout kast → aluminium profielen`
+Build A: `aardpen IEC → eigen wartel → alle vier de aluminium profielen`  
+Build B: `aardpen IEC → aardbout kast → LRS · FG en alle vier de aluminium profielen`
 
 Deze draad doet niets. Elke dag, jarenlang, voert hij geen enkele stroom. Hij bestaat voor **die ene seconde waarin een spanningvoerende ader metaal raakt** — dan geeft hij die fout een pad dat zó gemakkelijk is dat er onmiddellijk honderden ampères lopen en de aardlekschakelaar eruit vliegt, in plaats van dat de stroom zijn weg zoekt door degene die tegen het frame leunt.
 
+**Hoe hij loopt verschilt per build.** De HDR-60-5 van Build A is klasse II — dubbel geïsoleerd, geen aardklem — dus de aarde kan in de kast nergens op landen. Hij gaat rechtstreeks van de aardpen van de inlaat via een eigen wartel naar de profielen: een ringkabelschoen op elk van de vier, zijde aan zijde doorverbonden, want anodiseerlaag geleidt niet en een hoekverbinding is geen aardpad. De LRS van Build B is klasse I, dus zijn FG-klem moet ook geaard worden: daar landt de draad eerst op een aardbout in de kast, met één draad naar de LRS en één naar buiten naar de profielen.
+
 > **Verder lezen — waarom juist de profielen**
 >
-> Je frame is een rechthoek van blootliggend aluminium waar mensen worden uitgenodigd in te gaan staan en het aan te raken, en het deelt een kast met 230 V op open schroefklemmen. Werkt er ooit een draadje van de fase los en landt het op het chassis, dan staat het aluminium onder spanning en merk je er niets van.
+> Je frame is een rechthoek van blootliggend aluminium waar mensen worden uitgenodigd in te gaan staan en het aan te raken, en het deelt een kast met 230 V — achter afdekkingen bij de HDR van Build A, op open schroefklemmen bij de LRS van Build B, maar hoe dan ook in dezelfde kast. Werkt er ooit een draadje van de fase los en landt het op het chassis, dan staat het aluminium onder spanning en merk je er niets van.
 >
 > Met aardverbinding wordt datzelfde ongeluk een regelrechte kortsluiting. De aardlekschakelaar ziet het verschil tussen bruin en blauw — stroom die weggaat en niet terugkomt — en schakelt binnen 40 milliseconden af.
 >
@@ -238,7 +245,7 @@ Deze draad doet niets. Elke dag, jarenlang, voert hij geen enkele stroom. Hij be
 
 `HDR · +V → ATO-zekering 7,5 A → Dig-Quad · +`
 
-Elke ampère die het hele frame trekt gaat door deze ene draad — tot 6,5 A. Daarom is het de dikste ader op de print, en daarom is het de enige met een eigen zekering.
+Elke ampère die het hele frame trekt gaat door deze ene draad — tot 6,5 A. Daarom is het de dikste ader op de print, en daarom heeft hij de grootste zekering van de vijf.
 
 > **Verder lezen — de zekering beschermt de kabel, niet de print**
 >
@@ -246,7 +253,7 @@ Elke ampère die het hele frame trekt gaat door deze ene draad — tot 6,5 A. Da
 >
 > Denk na over wat kortsluiting is. Raken rood en zwart elkaar ergens tussen de voeding en de print, dan is het enige dat de stroom begrenst de weerstand van de kabel zelf — en die is bijna nul. De voeding duwt daar zo hard tegenaan als hij kan. De kabel is nu een verwarmingselement, in een gesloten kast, en er staat alleen nog niets in brand omdat de voeding het als eerste opgaf.
 >
-> De 7,5 A komt van de kabel: 1,5 mm² kan daar veilig ruim overheen, dus de zekering gaat lang voordat de isolatie warm wordt. Hij ligt **boven** je werkstroom (6,5 A) en **onder** wat de kabel aankan. Dat is de hele berekening.
+> De 7,5 A komt van de kabel: 1,5 mm² kan daar veilig ruim overheen, dus niets wat langs de zekering komt kan de kabel oververhitten. Bij Build A begrenst de HDR meestal zelf of schakelt hij uit voordat de zekering gaat: hij kan niet veel meer dan zijn 6,5 A leveren, en een steekzekering die maar licht overbelast is doet er minuten over. De zekering is er voor de dag dat de eigen beveiliging van de voeding het laat afweten, en voor Build B, waarvan de voeding meer kan leveren. Hij ligt **boven** je werkstroom (6,5 A) en **onder** wat de kabel aankan. Dat is de hele berekening.
 >
 > Halfgeleiders kun je overigens helemaal niet met zekeringen beschermen. Die gaan stuk in microseconden; een zekering doet er milliseconden over. De zekering is er voor het koper en de kast.
 
@@ -276,7 +283,9 @@ De weg terug. Stroom is een kring — er wordt niets “opgebruikt” in de LED'
 
 `Dig-Quad-uitgang · + → ATO-zekering 3 A → 5 V-pad van de strip`
 
-Voedt één zijde, zo'n 1,5 A zodra de begrenzer zijn werk doet. De zekering van 3 A beschermt **deze dunnere kabel**, en daarom is het een kleiner getal dan bij de hoofdtoevoer — dunnere draad, lagere zekering.
+Voedt één zijde, hooguit 1,25 A zodra de begrenzer zijn werk doet. De zekering van 3 A beschermt **deze dunnere kabel**, en daarom is het een kleiner getal dan bij de hoofdtoevoer — dunnere draad, lagere zekering.
+
+> **Kijk op de print voordat je zekeringhouders koopt.** De Dig-Quad heeft zelf ook zekeringen, en het register en de tekeningen tonen de zekering van 3 A als los onderdeel. Heeft jouw v3 een verwisselbare zekering per uitgang, zet daar dan 3 A in en laat de vier losse houders weg. Controleer het type zekering op de print of op quinled.info — voor de v3 is dit niet nagegaan.
 
 ##### GND — zwart · 0,75 mm²
 
@@ -288,7 +297,7 @@ Retourweg *én* signaalreferentie, in dezelfde draad. Leg nooit een datalijn naa
 
 `Dig-Quad-uitgang · D → DI-pad van de strip · pijl wijst wég`
 
-Het hele beeld, één zijde ervan, 60 keer per seconde. **Er loopt hier geen noemenswaardige stroom** — het is een spanning die wiebelt. Deze draad zou haardun kunnen zijn en perfect werken; hij is 0,75 mm² alleen omdat hij in dezelfde mantel zat als de rest.
+Het hele beeld, één zijde ervan, vele keren per seconde — 42 bij de standaard verversingssnelheid van WLED. **Er loopt hier geen noemenswaardige stroom** — het is een spanning die wiebelt. Deze draad zou haardun kunnen zijn en perfect werken; hij is 0,75 mm² alleen omdat hij in dezelfde mantel zat als de rest.
 
 > **Verder lezen — de pijl, en de vier hoeken**
 >
@@ -296,7 +305,7 @@ Het hele beeld, één zijde ervan, 60 keer per seconde. **Er loopt hier geen noe
 >
 > Die eenrichtingsstroom is ook de reden dat elke zijde zijn eigen uitgang krijgt. Zou je één doorlopende datalijn om alle vier de zijden leggen, dan had elke hoek een soldeerverbinding nodig die een puls van 1,25 microseconde draagt — en juist een hoekverbinding is wat er tijdens transport losraakt. Eén kapotte hoek en alles erachter wordt zwart.
 >
-> Vier uitgangen betekent dat **er nooit data om een hoek gaat**. Alleen stroom doet dat, en stroom heeft er geen last van als hij een microseconde onderbroken wordt.
+> Vier uitgangen betekent dat **geen strip zijn data ooit om een hoek doorgeeft**. Elke zijde krijgt data en stroom rechtstreeks uit de kast, in één eigen kabel.
 
 ##### Reserveader — wit · 0,75 mm²
 
@@ -310,9 +319,9 @@ Bewust ongebruikt. Je trekt kabel door een frame dat je zo dichtmaakt, en op de 
 
 ##### V+ en GND, tweede toevoer — rood + zwart · 0,75 mm²
 
-`dezelfde uitgangsklem → het verre eind van de strip van die zijde`
+`de V+ van die zijde, ná zijn zekering van 3 A, en zijn GND → het verre eind van de strip van die zijde`
 
-Loopt langs de strip mee en voedt hem ook vanaf de andere kant. **Geen data** — alleen stroom. Bij 24 V zou je dit kunnen overslaan. Bij 5 V over 150 cm niet.
+Loopt langs de strip mee en voedt hem ook vanaf de andere kant. **Geen data** — alleen stroom. Neem het rood *na* de zekering van 3 A af: ervóór afgetakt blijft de strip bij een doorgebrande zekering gevoed vanaf de andere kant. Twee draden in één klem gaan samen in één dubbele adereindhuls. Bij 24 V zou je dit kunnen overslaan. Bij 5 V over 150 cm niet.
 
 > **Verder lezen — waarom 5 V wegzakt waar 24 V dat niet doet**
 >
@@ -358,11 +367,11 @@ Eén uitgang tot op padniveau. De reserveader, het bruggetje naar de reserve-ing
 
 ### 08 · De bouw, op volgorde
 
-De volgorde is zo gekozen dat elke onomkeerbare handeling pas komt ná datgene wat je ervoor gewaarschuwd zou hebben. Wissel hem niet om, zeker de laatste drie niet.
+De volgorde is zo gekozen dat elke onomkeerbare handeling pas komt ná datgene wat je ervoor gewaarschuwd zou hebben. Wissel hem niet om: alles wat WLED moet weten stel je in op USB-stroom, voordat de voeding ooit is aangesloten, en de netbedrading is doorgemeten voordat er ooit spanning op komt.
 
 1.  #### Flash WLED met verder niets aangesloten
 
-    **Doen:** sluit de Dig-Quad met USB op je computer aan, open install.wled.me in Chrome of Edge, installeren. Geen voeding, geen strip, niets in de klemmen.
+    **Doen:** sluit de Dig-Quad met USB op je computer aan, open install.wled.me in Chrome of Edge, en installeer de **ESP32 Ethernet**-build — die meldt zich als `ESP32_Ethernet`; de gewone ESP32-build heeft geen ethernetdriver, en dan doet de kabel niets. Geen voeding, geen strip, niets in de klemmen.
 
     Je bewijst dat de print levend is aangekomen terwijl er niets aan hangt dat beschadigd kan raken en niets dat de diagnose kan vertroebelen. Mislukt deze stap, dan weet je zeker dat het de print of de kabel is — en dat is later heel wat waard, wanneer er iets stukgaat en je één ding nodig hebt dat je kunt vertrouwen.
 
@@ -388,51 +397,76 @@ De volgorde is zo gekozen dat elke onomkeerbare handeling pas komt ná datgene w
 
     Twee draden op één klein padje met een klodder soldeer is precies de plek waar een losse draadader de rails overbrugt. Bestaat die brug, dan ziet de voeding op het moment dat je spanning geeft een regelrechte kortsluiting — en de Dig-Quad betaalt het gelag. Tien seconden per staart, vier staarten.
 
-5.  #### Laat één streng branden op de werkbank
+5.  #### Zet hem op het netwerk en zet zijn adres vast
 
-    **Doen:** één strip, één uitgang, voeding aangesloten, alles los op de werkbank. Krijg hem aan. Stuur puur rood vanuit WLED en kijk wat er werkelijk uit komt.
+    **Doen:** nog steeds op USB-stroom, niets in de klemmen. Alleen de eerste keer: verbind met de hotspot WLED-AP die de print opent als hij geen netwerk heeft (wachtwoord `wled1234`) en ga naar 4.3.2.1. Zet in *Config → WiFi & Network Settings* het **Ethernet Type** op **QuinLED Uno/Quad**, laat de wifi-netwerknaam leeg en zet het mDNS-adres op life-frame. Opslaan, netwerkkabel erin en laat hem herstarten. Voeg daarna een DHCP-reservering toe in de router zodat zijn adres nooit verandert.
 
-    Je test vier losse aannames tegelijk — dat de rol goed is, dat je soldeerwerk deugt, dat het aantal pixels klopt, en dat de kleurvolgorde is wat je denkt. Nu ontdekken dat er één niet klopt kost minuten. Het ontdekken nadat het frame dicht zit kost een middag.
+    Zolang het Ethernet Type niet is ingesteld, weet de print niet op welke pinnen zijn netwerkchip zit, en doet de kabel niets — daarom is de hotspot één keer nodig. *QuinLED Uno/Quad* is de keuze voor jouw v3-print; *QuinLED v4 Uno/Quad* is een andere print en werkt niet. Er zijn geen wifi-gegevens in te vullen: bij deze build is het netwerk de kabel, en precies daarom heb je de LAN-versie gekozen.
+
+    De hostnaam is waar je Pi-scripts mee praten — life-frame.local — dus door hem nu vast te zetten heeft geen enkele latere regel code een IP-adres ingebakken.
+
+6.  #### Vertel WLED wat hij werkelijk aanstuurt
+
+    **Doen:** nog steeds op USB-stroom, open *Config → LED & Hardware*. Een verse print heeft één uitgang van 30 LED's op GPIO 4; maak daar vier uitgangen van 135 pixels van, beginnend op 0, 135, 270 en 405. Geef elke uitgang de **GPIO** die de pinout-pagina van QuinLED noemt voor LED1 tot en met LED4 op de **v3**-print — ze verschillen per revisie, dus neem ze niet over van een forum. LED-type WS281x, RGB. Kleurvolgorde getest, niet aangenomen — meestal GRB. **Helderheidsbegrenzer AAN, met *Use per-output limiter* aangevinkt, 1250 mA op elk van de vier uitgangen en *mA/LED* op Custom, 60 mA** — samen 5000 mA. Vink ook ***Make a segment for each output*** aan.
+
+    Die vier startposities maken, samen met *Make a segment for each output*, van het frame vier zijden die de app en de Pi apart kunnen aansturen; met dat vinkje maakt WLED ze bij elke start opnieuw aan. De zijden tellen met de klok mee, van voren gezien: boven van links naar rechts, rechts van boven naar beneden, onder van rechts naar links, links van beneden naar boven. Moet een zijde vanaf zijn andere eind gevoed worden, vink dan **Reversed** aan bij die uitgang. De begrenzer is de structurele: je strip kan om 32 A vragen en je voeding heeft er 6,5. Met ABL aan doet WLED die rekensom zelf en begrenst hij de helderheid zodat de vraag altijd past. Met ABL uit zakt de voeding weg, verschuiven de kleuren, en valt de ESP32 terug en herstart — wat eruitziet als een softwarefout en dat niet is.
+
+    > **Waarom per uitgang, en niet één totaal.** De vier uitgangen delen één voeding, maar elk heeft een eigen zekering van 3 A. Eén totaal laat één zijde er bijna alles van nemen: één zijde vol wit en de andere drie zwart — precies stap 11 — vraagt zo'n 8 A (135 × 60 mA), en een totaal van 5000 mA laat daarvan bijna 5 A door een zekering van 3 A. WLED kan elke uitgang apart begrenzen (*LED & Hardware → Use per-output limiter*, aanwezig sinds 0.15 en nog steeds in 16.0), maar doet het een of het ander, niet allebei: vink het aan en het totaalveld wordt de som van de vier uitgangen. Je stelt het totaal dus in door de vier getallen te kiezen — vier keer 1250 mA is dezelfde 5000 mA — en geen zijde krijgt meer dan zijn deel.
+
+    > **Het is een berekening, geen meting.** WLED telt op wat de pixels zouden moeten trekken, met het getal *mA/LED* dat jij opgeeft, en houdt 120 mA achter voor de ESP32. Het menu begint op 55 mA; deze handleiding rekent met 60, en op 55 kan de echte stroom zo'n 9 % hoger uitkomen dan de grens die je instelt. De zekeringen blijven erin voor alles wat de berekening mist.
+
+    > **Dit is de ene instelling die bij Build B precies andersom is.** Daar is de voeding op het echte worstcase gedimensioneerd, dus de begrenzer mag uit blijven. Hier niet: zet je hem bij Build A uit, dan staat er niets tussen de 32 A van de strip en een voeding van 6,5 A.
+
+7.  #### Bedraad de netkant en de aarde, met de stekker eruit
+
+    **Doen:** haal het netsnoer uit de inlaat en houd het in het zicht. Bruin van de gezekerde L-lip van de inlaat naar de L van de HDR, blauw van N naar N, geïsoleerde kabelschoenen op de lippen van de inlaat en adereindhulzen bij de HDR. Breng de geel/groene draad van de aardlip van de inlaat naar buiten, lang genoeg voor de profielen. Meet daarna door, stekker er nog steeds uit: L naar N, L naar aarde en N naar aarde mogen *niet* piepen, en L of N naar de +V of −V van de HDR ook niet.
+
+    Dit is de enige bedrading in dit project die dodelijk kan zijn, dus je doet hem één keer, apart, met verder niets op de werkbank. Vanaf hier is de kast **dicht zodra het netsnoer erin zit** — ook bij de werkbanktest in de volgende stap. De klemmen van de HDR zelf zijn afgedekt; de lippen achter op de inlaat niet.
+
+    > **Trek de stekker eruit, vertrouw nooit op de zekering.** Een Nederlandse stekker past op twee manieren in het stopcontact, dus de draad die jij fase noemt kan de nul zijn. Een doorgebrande zekering in de inlaat laat dan de hele kast onder spanning staan. Heb je nog nooit een netinlaat aangesloten, laat dan bij deze stap iemand meekijken die dat wel heeft.
+
+8.  #### Laat één streng branden op de werkbank
+
+    **Doen:** stekker eruit. Voeding → hoofdzekering → print, dan één strip op uitgang 1, met de aarddraad aan zijn profiel. Loop de klemmen langs: rood op +, zwart op −. Sluit de kast over de netkant, steek de stekker erin en krijg hem aan. Stuur puur rood vanuit WLED en kijk wat er werkelijk uit komt.
+
+    Je test vier losse aannames tegelijk — dat de rol goed is, dat je soldeerwerk deugt, dat het aantal pixels klopt, en dat de kleurvolgorde is wat je denkt. Nu ontdekken dat er één niet klopt kost minuten. Het ontdekken nadat het frame dicht zit kost een middag. Trek de stekker er weer uit voordat je verdergaat.
 
     > **Verwacht dit:** laat de eerste pixel onzin zien terwijl alles erachter klopt, dan is dat het 3,3 V-drempelprobleem en geen kapotte strip — pixel één schoont het signaal op voor de rest. De Dig-Quad heeft een levelshifter aan boord die dat zou moeten voorkomen. Zie je het toch, vergelijk dan eerst jouw boardrevisie met de officiële QuinLED-pinout voordat je de strip verdenkt — de indeling van de data-uitgangen is niet bij elke revisie gelijk.
 
-6.  #### Bedraad de DC-kant helemaal, netstekker er nog uit
+9.  #### Bedraad de DC-kant helemaal, netstekker er nog uit
 
-    **Doen:** voeding → hoofdzekering → print. Dan de staart van elke zijde in zijn eigen uitgang: rood, zwart, groen. Dan de bijvoedingsparen naar de verre uiteinden. Adereindhulzen op elk soepel draadeind. Zekeringen er als laatste in.
+    **Doen:** de staart van elke zijde in zijn eigen uitgang: rood, zwart, groen. Dan de bijvoedingsparen naar de verre uiteinden, het rood ná de zekering van 3 A van die zijde. Adereindhulzen op elk soepel draadeind. Zekeringen er als laatste in.
 
     Alles is spanningsloos terwijl je dit doet, dus een vergissing is gewoon een vergissing — te vinden met een meter, te herstellen met een schroevendraaier. Dit is het moment waarvoor die hele volgorde bestaat.
 
     > **Adereindhulzen zijn niet optioneel.** Kale soepele draad onder een schroef werkt in de loop van maanden los en wordt warm op de plek waar hij loskomt. Dat is het verschil tussen een prototype op een werkbank en iets dat een seizoen lang in een publieke ruimte hangt.
 
-7.  #### Controleer de polariteit op elke klem, zet dan pas spanning erop
+10. #### Aard de profielen, controleer alles, sluit de kast, zet dan pas spanning erop
 
-    **Doen:** loop elke schroefklem in de kast langs. Rood op +, zwart op −, geen losse draadader die ertussen oversteekt. *Dan* pas de 230 V erin.
+    **Doen:** vier dingen, stekker er nog uit.
+
+    - **Aarde:** de geel/groene draad op een ringkabelschoen aan elk van de vier profielen. Meet van de aardpen van de inlaat naar elk profiel, op blank metaal: ruim onder 1 Ω, alle vier.
+    - **Isolatie:** de L- en N-pen van de inlaat naar elk profiel, en naar + en − aan de DC-kant: open, geen piep.
+    - **Polariteit:** loop elke schroefklem in de kast langs. Rood op +, zwart op −, geen losse draadader die ertussen oversteekt.
+    - **Sluit de kast.** Wartels vast, deksel erop, schroeven erin.
+
+    *Dan* pas de 230 V erin, in een geaard stopcontact op een groep met aardlekschakelaar.
 
     Omgekeerde polariteit op de ingang van de print is niets waar een zekering je van kan redden. Silicium gaat stuk in microseconden; een zekering heeft milliseconden nodig om het te merken. Je zou een vonkje zien, en de Dig-Quad zou al klaar zijn voordat de zekering warm begon te worden.
 
-    > **De LRS en de HDR hebben van huis uit blootliggende netklemmen.** Het zijn componenten die bedoeld zijn om in een kast te worden ingebouwd, niet om op een werkbank naast je handen te liggen. Voordat dit ergens publiek staat: gesloten kast, trekontlaste IEC-inlaat, profielen geaard, groep met aardlekschakelaar. Een kwartier van een elektricien waard.
+    > **De netspanning zit hoe dan ook in de kast, welke voeding je ook gebruikt.** De LRS van Build B heeft van huis uit blootliggende netklemmen. De HDR-60-5 van Build A heeft afgedekte klemmen en, als klasse II-voeding, geen aardklem — maar de fase-, nul- en aardlippen van de IEC-inlaat liggen bloot tot de kast dicht is, en de aarddraad loopt van de inlaat rechtstreeks naar de profielen (§ 06). Beide voedingen zijn componenten die bedoeld zijn om in een kast te worden ingebouwd, niet om op een werkbank naast je handen te liggen. Dus: nooit open onder spanning, ook niet op de werkbank. Laat er een elektricien naar kijken voordat dit ergens publiek staat; dat is het kwartier waard.
 
-8.  #### Zet hem op het netwerk en zet zijn adres vast
-
-    **Doen:** verbind met de hotspot WLED-AP, vul je netwerkgegevens in, zet de hostnaam op life-frame. Voeg daarna een DHCP-reservering toe in de router zodat zijn adres nooit verandert.
-
-    De hostnaam is waar je Pi-scripts mee praten — life-frame.local — dus door hem nu vast te zetten heeft geen enkele latere regel code een IP-adres ingebakken.
-
-9.  #### Vertel WLED wat hij werkelijk aanstuurt
-
-    **Doen:** vier uitgangen van 135 pixels, beginnend op 0, 135, 270 en 405. LED-type WS281x, RGB. Kleurvolgorde getest, niet aangenomen — meestal GRB. **Helderheidsbegrenzer AAN op 6000 mA.**
-
-    Die vier startposities maken van het frame vier benoemde zijden die de app en de Pi apart kunnen aansturen. De begrenzer is de structurele: je strip kan om 32 A vragen en je voeding heeft er 6,5. Met ABL aan doet WLED die rekensom zelf en begrenst hij de helderheid zodat de vraag altijd past. Met ABL uit zakt de voeding weg, verschuiven de kleuren, en valt de ESP32 terug en herstart — wat eruitziet als een softwarefout en dat niet is.
-
-    > **Dit is de ene instelling die bij Build B precies andersom is.** ABL werkt vanuit een milliampère-per-LED-getal dat alleen bij 5 V klopt, dus hier is hij juist en op het 24 V-frame zinloos. Bij Build B zet je hem uit en dimensioneer je in plaats daarvan de voeding op het echte worstcase. Draai je het bij een van beide om, dan heb je precies de verkeerde beveiliging.
-
-10. #### Test elke zijde apart, daarna alle vier
+11. #### Test elke zijde apart, daarna alle vier
 
     **Doen:** één zijde wit, de andere drie zwart. Vier keer achter elkaar. Daarna alles aan.
 
+    Met de begrenzer per uitgang uit stap 06 komt een zijde die alleen wit brandt niet boven ongeveer 1250 mA, hoe hoog je de helderheid ook zet, dus dit kan veilig op volle helderheid. Werk je ooit zonder begrenzer per uitgang, doe deze stap dan op lage helderheid: onder één totaal kan één witte zijde het grootste deel van de voeding door zijn zekering van 3 A trekken.
+
     Een storing in één uitgang is onzichtbaar als alle vier branden — je oog leest het frame als werkend. Ze één voor één testen is de enige manier om een half brandende zijde te vinden, een streng met een afwijkende kleurvolgorde, of een uitgang waarvan je de zekering vergat te plaatsen.
 
-11. #### Laat hem een uur aan staan
+    **Laat hem het daarna onthouden.** Stel een look in die je bevalt, sla hem op als preset 1, en vul 1 in bij *Config → LED & Hardware → Apply preset … at boot*. Trek de stekker eruit, wacht tien seconden, steek hem er weer in: zelfde adres, zelfde look, vier zijden. Zonder dat getal start WLED op zijn standaard in plaats van op jouw preset.
+
+12. #### Laat hem een uur aan staan
 
     **Doen:** vol wit, een uur lang, leg dan je hand op de profielen en op de voedingskast.
 
@@ -440,7 +474,7 @@ De volgorde is zo gekozen dat elke onomkeerbare handeling pas komt ná datgene w
 
 ### 09 · WLED-instellingen
 
-Vier hiervan verschillen tussen de twee builds, en de verkeerde set invoeren is de meest waarschijnlijke manier om een avond te verspelen. **De linkerkolom is wat je nu invult.**
+Meerdere hiervan verschillen tussen de twee builds, en de verkeerde set invoeren is de meest waarschijnlijke manier om een avond te verspelen. **De linkerkolom is wat je nu invult.**
 
 | Instelling           | Build A — 5 V, nu | Build B — 24 V, later | Waarom                                                                                                                                       |
 |----------------------|-------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -448,12 +482,14 @@ Vier hiervan verschillen tussen de twee builds, en de verkeerde set invoeren is 
 | Uitgangen            | 4 × 135 px        | 4 × 21 px             | beginnend op 0, 135, 270, 405 — tegenover 0, 21, 42, 63 — op welke build je ook zit, dit moet kloppen met wat je geteld hebt                 |
 | Kleurvolgorde        | testen            | testen                | meestal GRB bij WS2813, GRBW bij WS2814 — stuur puur rood en kijk wat eruit komt                                                             |
 | Auto-witmodus        | n.v.t.            | Accurate              | bij Build A is er geen wit kanaal om te regelen                                                                                              |
-| Helderheidsbegrenzer | AAN · 6000 mA     | UIT                   | de rekenwijze van ABL klopt alleen bij 5 V — zie correctie 05 — uit bij Build A en de voeding zakt weg onder de 32 A die de strip kan vragen |
+| Helderheidsbegrenzer | AAN · per uitgang, 4 × 1250 mA (samen 5000 mA) | UIT | de voeding van Build B dekt het worstcase, die van Build A niet — zie correctie 05 — uit bij Build A en de voeding zakt weg onder de 32 A die de strip kan vragen; 5000 en geen 6000 omdat 6000 continu 92 % van de voeding is, in een dichte kast, met de ESP32 op dezelfde voeding; per uitgang, zodat geen zijde het hele budget door zijn zekering van 3 A kan trekken; met *mA/LED* op Custom, 60 — zie stap 06 |
+| Segmenten            | *Make a segment for each output* AAN | hetzelfde | WLED maakt de vier zijden dan bij elke start zelf aan                                                                         |
+| Datapinnen           | v3-pinout         | hetzelfde             | één GPIO per uitgang, van de QuinLED-pagina voor jouw printrevisie                                                                           |
 | Hostnaam             | life-frame        | life-frame            | plus een DHCP-reservering in de router                                                                                                       |
 
 ### 10 · De kant van de Pi
 
-Drie bestanden, geen afhankelijkheden buiten de standaardbibliotheek — op een verse Pi OS hoef je niets te installeren.
+Vijf Python-bestanden in [`pi/`](../pi/), geen afhankelijkheden buiten de standaardbibliotheek — op een verse Pi OS hoef je niets te installeren. Ze zijn nog niet tegen de echte controller gedraaid; zie [`pi/README.md`](../pi/README.md).
 
 `wled.py` — de client voor de JSON-API — info en status uitlezen, status toepassen, effecten op naam opzoeken
 
@@ -461,7 +497,11 @@ Drie bestanden, geen afhankelijkheden buiten de standaardbibliotheek — op een 
 
 `test_link.py` — jouw stap 4.3 — vier controles, daarna licht elke zijde om de beurt op zodat je het met eigen ogen kunt bevestigen
 
-    # eenmalig: schrijf de segmentindeling met vier zijden in de controller
+`presets.py` — zet tien vaste looks in WLED, stelt in welke na het inschakelen verschijnt, en stelt een dagelijkse aan- en uittijd in
+
+`bridge.py` — serveert de controller-app op je netwerk via gewone http en geeft het Device-paneel een live verbinding: hij geeft statussen door aan WLED en stuurt de pixels van de pagina via DDP
+
+    # na het bedraden: schrijf de segmentindeling met vier zijden in de controller, met namen
     python3 frame.py --host life-frame.local --setup
 
     # bewijs de verbinding (dit is de finish van fase 1)
@@ -472,9 +512,16 @@ Drie bestanden, geen afhankelijkheden buiten de standaardbibliotheek — op een 
     python3 frame.py --sweep 8
     python3 frame.py --off
 
+    # tien vaste looks in de controller, en aan en uit op de klok
+    python3 presets.py --write
+    python3 presets.py --schedule 17:00-23:00
+
+    # op de Pi: bridge.py vanzelf laten starten, met flitsen begrensd op 3 per seconde
+    ./install-service.sh --host life-frame.local --public
+
 > **Eén getal bepaalt dit allemaal** **`PIXELS_PER_SIDE = 135` bovenin `frame.py`.** Dat is Build A, en `test_link.py` volgt dat nu in plaats van een eigen kopie bij te houden. Controleer het tegen de LED’s die je geteld hebt vóórdat je `--setup` draait: klopt het niet, dan krijgt de controller stilzwijgend het verkeerde aantal pixels te horen. Overstappen naar Build B is die ene regel, gewijzigd in 21.
 
-Eén architectuurnotitie voor later: HTTP is prima voor *“ga naar amber op 70 %”* en ongeschikt voor animatie. Elke aanroep opent opnieuw een verbinding en rendert de hele status opnieuw, dus een camera-gestuurd effect gaat schokken. Zodra de Pi in fase 2 beelden moet pushen, stap dan over op **DDP over UDP** op poort 4048 — WLED luistert er standaard naar en valt terug op zijn eigen effecten zodra de stream stopt. De notitie staat al in `wled.py`, zodat je hem vindt wanneer je hem nodig hebt.
+Eén architectuurnotitie voor later: HTTP is prima voor *“ga naar amber op 70 %”* en ongeschikt voor animatie. Elke aanroep opent opnieuw een verbinding en rendert de hele status opnieuw, dus een camera-gestuurd effect gaat schokken. Zodra de Pi in fase 2 beelden moet pushen, stap dan over op **DDP over UDP** op poort 4048 — WLED luistert er standaard naar en valt terug op zijn eigen effecten zodra de stream stopt. De notitie staat al in `wled.py`, zodat je hem vindt wanneer je hem nodig hebt, samen met `send_ddp()`, die `bridge.py` al gebruikt om de pixels van de controller-app te versturen.
 
 ## Deel IV · Naslag
 
@@ -490,15 +537,15 @@ Het worstcase is elk kanaal op volle helderheid over alle vier de zijden. Zo ga 
 | Stroom bij die belasting    | 32 A          | 5,0 A            | het hele argument voor 24 V, in één regel                                                                                                       |
 | Voeding                     | HDR-60-5      | LRS-200-24       | 6,5 A · 32,5 W tegenover 8,8 A · 211 W                                                                                                          |
 | Voeding tegenover worstcase | 5× te klein   | 57 % belast      | Build A leunt op de begrenzer; Build B niet — LRS-150-24 past ook bij Build B, op 77 % — minder marge, warmer                                   |
-| Helderheidsbegrenzer        | AAN · 6000 mA | UIT              | de rekenwijze van ABL klopt alleen bij 5 V                                                                                                      |
-| Zekering per uitgang        | 3 A ATO       | 3 A ATO          | beschermt de streng van 0,75 mm², niet de print                                                                                                 |
+| Helderheidsbegrenzer        | AAN · 4 × 1250 mA per uitgang | UIT | nodig waar de voeding kleiner is dan de strip; per uitgang, zodat één zijde alleen onder zijn zekering blijft                                                                                                      |
+| Zekering per uitgang        | 3 A ATO       | 3 A ATO          | beschermt de streng van 0,75 mm², niet de print; bij Build A houdt de begrenzer per uitgang elke zijde op ongeveer 1250 mA                                                                                                 |
 | Hoofdtoevoer DC             | 7,5 A ATO     | 7,5 A ATO        | beschermt de kabel van 1,5 mm² tussen voeding en print                                                                                          |
 | Draad, voeding → print      | 1,5 mm²       | 1,5 mm²          | ≈ 16 AWG                                                                                                                                        |
 | Draad, print → elke zijde   | 0,75 mm²      | 0,75 mm²         | ≈ 18 AWG, 4-aderig: V+, GND, data, reserve                                                                                                      |
 | Bijvoeding                  | nodig         | niet nodig       | een derde volt is 6 % van 5 V en 1 % van 24 V                                                                                                   |
-| Datatiming                  | 16,2 ms       | 3,4 ms           | 540 × 24 bits tegenover 84 × 32 bits, bij 1,25 µs per bit — het plafond van Build A ligt rond 60 beelden per seconde; dat van Build B bijna 300 |
+| Datatiming                  | ≈ 4 ms        | ≈ 0,8 ms         | de vier uitgangen zenden tegelijk, dus de langste telt: 135 × 24 bits tegenover 21 × 32 bits, bij 1,25 µs per bit — de draad laat bij Build A ruim 200 beelden per seconde toe en bij Build B veel meer; bij allebei is de verversingssnelheid van WLED (standaard 42) de grens |
 
-> **De regel die mensen verrast** **32 A tegenover 5 A.** Build A lijkt de mildere build omdat het 5 V is, en het is precies andersom: drie keer zoveel LED’s, die elk hun eigen stroom trekken uit een rail met zes keer minder spanning om mee te werken. Daarom kan zijn voeding het worstcase niet dekken en is de begrenzer structureel in plaats van optioneel.
+> **De regel die mensen verrast** **32 A tegenover 5 A.** Build A lijkt de mildere build omdat het 5 V is, en het is precies andersom: ruim zes keer zoveel pixels, die elk hun eigen stroom trekken, bij een spanning die bijna vijf keer lager is. Daarom kan zijn voeding het worstcase niet dekken en is de begrenzer structureel in plaats van optioneel.
 
 ### 12 · Materiaallijst
 
@@ -507,15 +554,18 @@ Regels met **in bezit** liggen al in de werkplaats. Het prototype heeft alleen d
 | Onderdeel          | Specificatie                                                                                                                                                                                                                                                                  | Aantal     |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
 | Strip — Build A    | **in bezit** · WS2813 5 V RGB, 90 LED’s/m — gemonteerd in profiel, 4 × 150 cm. 135 pixels per zijde — controleer door de LED’s in 10 cm te tellen                                                                                                                             | —          |
-| Voeding — Build A  | **in bezit** · Mean Well HDR-60-5 — 5 V, 6,5 A, 32,5 W — DIN-rail, afgedekte klemmen; zet de ABL van WLED op 6000 mA                                                                                                                                                          | 1          |
+| Voeding — Build A  | **in bezit** · Mean Well HDR-60-5 — 5 V, 6,5 A, 32,5 W — DIN-rail, afgedekte klemmen; de ABL van WLED op 4 × 1250 mA                                                                                                                                                          | 1          |
 | Strip — Build B    | 24 V FCOB WS2814 RGBW, ≥ 576 LED’s/m, 2700–3000 K wit, 10 mm — geknipt tot 4 × 150 cm — uit één rol komen er maar drie                                                                                                                                                        | 2 × 5 m    |
-| Controller         | QuinLED-Dig-Quad, ESP32 — neem de versie met externe antenne — de ESP32 zit in een frame vol metaal                                                                                                                                                                           | 1          |
-| Voeding — Build B  | Mean Well LRS-200-24 — 24 V, 8,8 A — LRS-150-24 kan ook, op 77 % belasting en warmer                                                                                                                                                                                          | 1          |
-| Zekeringen         | ATO-steekzekering — 3 A per uitgang, 7,5 A op de hoofdtoevoer                                                                                                                                                                                                                 | 4 + 1      |
+| Controller         | **besteld** · QuinLED-Dig-Quad v3, ESP32, LAN-versie — ethernet, omdat de ESP32 in een frame vol metaal zit                                                                                                                                                                           | 1          |
+| Voeding — Build B  | Mean Well LRS-200-24 — 24 V, 8,8 A — LRS-150-24 kan ook, op 77 % belasting en warmer; keuzeschakelaar op 230 V, eigen inlaatzekering (§ 03, correctie 04)                                                                                                                                                                                          | 1          |
+| Zekeringen         | ATO-steekzekering — 3 A per uitgang, 7,5 A op de hoofdtoevoer; kijk eerst naar de eigen uitgangszekeringen van de print (§ 06). Plus een T1A-glaszekering voor de inlaat                                                                                                                                                                                                                 | 4 + 1 + 1  |
 | Aluminium profiel  | **in bezit voor Build A** · U-profiel met de strip er al in — meet de binnenmaat: in een profiel van 12 mm past de COB van 10 mm en hergebruikt Build B deze. Smaller en Build B heeft eigen profielen nodig, plus eindkapjes — een diffuser heeft COB hoe dan ook niet nodig | 4 × 150 cm |
-| Stripdraad         | 4-aderig 0,75 mm² (18 AWG) — V+, GND, data, reserve                                                                                                                                                                                                                           | ≈ 6 m      |
+| Stripdraad         | 4-aderig 0,75 mm² (18 AWG) — V+, GND, data, reserve                                                                                                                                                                                                                           | ≈ 10 m     |
+| Bijvoedingsdraad   | 2-aderig 0,75 mm² (18 AWG) — een tweede toevoer naar het verre eind van elke zijde; beslis eerst waar de kast komt (§ 16) | ≈ 10 m |
+| Aarddraad          | 1,5 mm² geel/groen, ringkabelschoenen — van de inlaat naar alle vier de profielen | ≈ 8 m |
+| Netdraad           | 1,0 mm² bruin en blauw, geïsoleerde kabelschoenen voor de inlaat; een C13-netsnoer | elk ≈ 0,5 m |
 | DC-toevoerdraad    | 2-aderig 1,5 mm² (16 AWG), voeding naar print                                                                                                                                                                                                                                 | ≈ 1 m      |
-| Behuizing          | Gesloten kast voor de LRS, IEC-inlaat met zekering, aardverbinding naar de profielen                                                                                                                                                                                          | 1          |
+| Behuizing          | Gesloten kast — een DIN-kast voor de HDR (Build A), een kast met aardbout voor de LRS (Build B) — IEC-inlaat met zekering, aardverbinding naar de profielen                                                                                                                                                                                          | 1          |
 | Minicomputer       | Raspberry Pi 5 (4 GB) of Pi 4 Model B (4 GB)                                                                                                                                                                                                                                  | 1          |
 | Voeding Pi         | Officieel USB-C, 5,1 V / 5 A — de Pi 5 wil echt de 5 A-adapter — bij te lage spanning knijpt hij zichzelf af                                                                                                                                                                  | 1          |
 | Opslag             | MicroSD 32 GB, Class 10, App Class A2                                                                                                                                                                                                                                         | 1          |
@@ -529,7 +579,7 @@ Eén ding bepaalt de volgorde: **de controller heeft de langste levertijd en wor
 
 | Onderdeel                                                   | Waar                                                                                                                                                                     | Let op                                                                                                                                             |
 |-------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| QuinLED Dig-Quad                                            | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — vanaf ongeveer \$39,50; neem de **AE**-variant voor de externe antenne                           | verzending uit China — reken op een paar weken en mogelijk invoer-btw. Bestel deze als eerste.                                                     |
+| QuinLED Dig-Quad                                            | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — vanaf ongeveer \$39,50; de **LAN**-versie met ethernetpoort — **besteld**                           | verzending uit China — reken op een paar weken en mogelijk invoer-btw. Bestel deze als eerste.                                                     |
 | …of sla hem over                                            | ESP32-board + 74AHCT125 levelshifter + zekeringhouder, bij [TinyTronics](https://www.tinytronics.nl/) (Tilburg) of [Kiwi Electronics](https://www.kiwi-electronics.com/) | dagen in plaats van weken, en goedkoper — maar je bouwt de zekeringen en klemmen dan zelf                                                          |
 | Raspberry Pi 5, officiële 5,1 V/5 A-voeding, A2-kaart       | [Kiwi Electronics](https://www.kiwi-electronics.com/en/brand-raspberry-pi) — NL, erkende reseller                                                                        | hier wacht niets op; koop dit als laatste als het geld krap is                                                                                     |
 | Mean Well LRS-200-24                                        | [Kiwi](https://www.kiwi-electronics.com/en/brand-mean-well), TME, Reichelt, Conrad                                                                                       | TME is in de EU meestal het goedkoopst voor Mean Well                                                                                              |
@@ -549,10 +599,10 @@ Symptomen wijzen veel betrouwbaarder naar oorzaken dan het aanvoelt. Zoek wat je
 | Helemaal niets, nergens licht                                              | Data omgedraaid, of geen stroom | Zit de datadraad aan de kant waar de pijlen vandaan wijzen? Zit de zekering van die uitgang er wel echt in?                                                   |
 | Willekeurige flikkering, verkeerde kleuren, pixels die hun eigen gang gaan | Massa                           | Doorgang van de massa, print naar strip. Dit is vaker het antwoord dan al het andere bij elkaar.                                                              |
 | Eerste pixel verkeerd, alles erachter goed                                 | Signaaldrempel                  | Levelshifter, en of het BI-pad van pixel één aan massa ligt. Geen kapotte strip.                                                                              |
-| Eén zijde brandt tot een punt, daarna donker tot het eind                  | Een dode chip op die pixel      | Tel tot de laatste brandende pixel — dat is de kapotte. De stroom is in orde; het bericht stopte daar.                                                        |
-| Verre eind doffer, wit dat naar roze of oranje drijft                      | Spanningsval                    | Bijvoedingskabel naar het verre eind van die zijde — aangesloten, en op dezelfde uitgang.                                                                     |
+| Eén zijde brandt tot een punt, daarna donker tot het eind                  | Daar breekt de keten            | Tel tot de laatste brandende pixel en kijk er vlak achter: een kapotte verbinding, of twee dode chips op rij — één enkele slaat WS2813 over. De stroom is in orde; het bericht stopte daar. |
+| Verre eind doffer, wit dat naar roze of oranje drijft                      | Spanningsval                    | Bijvoedingskabel naar het verre eind van die zijde — aangesloten, en op dezelfde uitgang, ná de zekering.                                                                     |
 | Kleuren allemaal fout maar wel consequent — rood komt er groen uit         | Kleurvolgorde                   | De kleurvolgorde-instelling van WLED. Stuur puur rood, kijk wat er verschijnt, pas aan. Er is niets stuk.                                                     |
-| Prima bij lage helderheid, chaotisch of herstartend bij hoge               | Begrenzer uit of te hoog gezet  | ABL aan op 6000 mA. De voeding zakt weg en trekt de ESP32 mee.                                                                                                |
+| Prima bij lage helderheid, chaotisch of herstartend bij hoge               | Begrenzer uit of te hoog gezet  | ABL aan, 4 × 1250 mA. De voeding zakt weg en trekt de ESP32 mee.                                                                                                |
 | Alleen de laatste paar pixels blijven donker, altijd dezelfde              | Aantal pixels te laag           | Het getal in WLED tegenover je werkelijke aantal. Niemand vertelt die pixels iets.                                                                            |
 | Perfect op de werkbank, flikkert zodra hij gemonteerd is                   | Alweer de massa                 | De verbinding die je maakte terwijl de strip in het profiel zat. Meet hem door onder lichte trek.                                                             |
 | Alles dood, even een brandlucht                                            | Omgekeerde polariteit           | Stop. Trek de netstekker eruit. De print is waarschijnlijk weg — controleer overal de polariteit voordat je hem vervangt, anders raak je de tweede ook kwijt. |
@@ -561,13 +611,24 @@ Symptomen wijzen veel betrouwbaarder naar oorzaken dan het aanvoelt. Zoek wat je
 
 **Het frame brandt** — 150 cm in het vierkant, vier zijden apart aanstuurbaar, bediend vanaf je telefoon zonder computer ertussen.
 
-**Hij overleeft een stroomonderbreking** — Komt terug op dezelfde hostnaam, dezelfde preset, zonder dat je iets hoeft te doen.
+**Hij overleeft een stroomonderbreking** — Komt terug op dezelfde hostnaam, dezelfde preset, zonder dat je iets hoeft te doen. Daarvoor is de opstartpreset uit § 08, stap 11 nodig.
 
 **De Pi stuurt hem aan** — test_link.py doorstaat alle vier de controles en de zijden lichten op volgorde op.
 
 **Niets wordt heet** — Na een uur op vol wit zijn de profielen warm, niet heet, en staat de voedingskast niet te bakken.
 
 Dat is fase 1 in zijn geheel, en het is op zichzelf al een werkend kunstwerk — iemand kan in het frame gaan staan en erdoor verlicht worden. Fase 2 verandert alleen wat *bepaalt* hoe het licht zich gedraagt: een microfoon, een camera, een trigger. De bedrading, de voeding en de bediening blijven precies zoals je ze hier hebt gebouwd.
+
+### 16 · Frame — de beslissingen die nog openstaan
+
+De elektronica ligt vast; de constructie waar die aan hangt nog niet. Deze sectie noemt alleen wat nog openstaat, zodat niets per ongeluk wordt beslist. Geen van deze punten wordt hier ingevuld — vink er elk af zodra je hebt besloten, en schrijf het antwoord erbij.
+
+- [ ] **Materiaal** — waar het frame rond de vier aluminium profielen van gemaakt wordt. Het bepaalt het gewicht, hoe de profielen worden bevestigd, en of het frame zelf van metaal is en dus ook geaard moet worden (§ 06).
+- [ ] **Hoekverbindingen** — hoe de vier zijden op elkaar aansluiten. Ze bepalen of het frame uit elkaar kan voor transport, en welke kabels op weg naar de kast langs een hoek moeten: elke zijde heeft zijn eigen toevoer, dus geen strip is op de volgende aangesloten (§ 06).
+- [ ] **Vrijstaand of aan de wand** — een frame van 150 × 150 cm waar mensen in stappen, op eigen voeten of vast aan een muur. Het bepaalt wat het frame moet kunnen hebben als er iemand tegen leunt, en waar het netsnoer vandaan komt.
+- [ ] **Plaats van de kast** — op het frame, erachter, of ernaast op de vloer. Het bepaalt de lengte van de vier zijkabels en de bijvoedingsparen, en hoe ver de aarddraad naar de profielen loopt (§ 06).
+- [ ] **Kabelroute** — hoe de vier 4-aderige kabels, de bijvoedingsparen, de aarddraad, het netsnoer en de netwerkkabel van de kast naar hun aansluitpunt lopen, en waar ze worden weggewerkt.
+- [ ] **Connectoren** — vast bedraad, of stekkers waar de zijden loskomen. De inkooplijst noemt GX16 4-polige connectoren als optie; of ze nodig zijn volgt uit de hoekverbindingen en uit de vraag of het frame op reis gaat.
 
 ------------------------------------------------------------------------
 

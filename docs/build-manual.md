@@ -14,7 +14,7 @@ Same frame, same carcass, same controller, same wiring, same software. Only the 
 
 - Pixels: 540 · 135 a side
 - Supply: Mean Well HDR-60-5
-- Brightness limiter: ON · 6000 mA
+- Brightness limiter: ON · 5000 mA
 - Costs you: nothing further in LEDs
 
 **Build B · the frame it becomes — 24 V FCOB WS2814 RGBW**
@@ -24,7 +24,7 @@ Same frame, same carcass, same controller, same wiring, same software. Only the 
 - Brightness limiter: OFF
 - Costs you: two 5 m reels and a supply
 
-> **Where each one lives.** Build B is decided in § 01, and its figures sit beside Build A’s in § 09 (WLED settings), § 11 (power budget) and § 12 (bill of materials). Everything else — the wire register, both diagrams, the build steps and the fault table — is written in **Build A’s numbers**, because that is the frame in front of you. What changes when you move to B is the strip, the supply and those three sections; nothing else in this manual.
+> **Where each one lives.** Build B is decided in § 01, and its figures sit beside Build A’s in § 09 (WLED settings), § 11 (power budget) and § 12 (bill of materials). Everything else — the wire register, both diagrams, the build steps and the fault table — is written in **Build A’s numbers**, because that is the frame in front of you. What changes when you move to B is the strip, the supply with its mains side (§ 03, correction 04: an earthed enclosure, a bigger inlet fuse, a voltage switch to check) and those three sections.
 
 ### 01 · Settle the strip first
 
@@ -48,7 +48,7 @@ This is **Build B**’s strip — the frame you end up with. Build A, the protot
 - Current at full: 9.0 A
 - Per side: 2.25 A
 
-Take the **24 V**. You gain almost nothing from 12 V's 9 mm finer pitch, and you pay for it with nearly double the current — thicker wire, more voltage drop over 1.5 m, more heat in every terminal. The one number worth bracing for: **84 pixels, not hundreds**. COB strips run their LEDs in series groups to reach the supply voltage, so one addressable pixel is a 7 cm chunk. The light is continuous; the *control* over it is chunky. At 150 cm that is still 21 steps of gradient per side and a spark the size of a fist — fine — but it is a quarter of what the controller mock-up assumes, so set that number honestly in WLED and in the app.
+Take the **24 V**. You gain almost nothing from 12 V's 9 mm finer pitch, and you pay for it with nearly double the current — thicker wire, more voltage drop over 1.5 m, more heat in every terminal. The one number worth bracing for: **84 pixels, not hundreds**. COB strips run their LEDs in series groups to reach the supply voltage, so one addressable pixel is a 7 cm chunk. The light is continuous; the *control* over it is chunky. At 150 cm that is still 21 steps of gradient per side and a spark the size of a fist — fine. The controller app starts on this number; for Build A, set it to 135 a side.
 
 Confirm the cut pitch on the exact reel you order; it varies between products in the same family. You need **two 5 m reels** — one reel yields three 150 cm runs and you need four.
 
@@ -58,7 +58,7 @@ Confirm the cut pitch on the exact reel you order; it varies between products in
 
 ### 02 · Build A — the frame at full size, now
 
-The frame is 150 cm; that is the premise, not a variable. **You have the strip and it is already mounted in profile** — four runs, ready to wire — so Build A costs nothing further in LEDs. You have a full-size, full-working frame this week, on a supply you already own, at six times the pixel density of the final build. Everything except the strip and the supply carries straight over to Build B: the carcass, the controller, the wiring, the enclosure, the software. The profiles carry over too *if* their inner width takes a 10 mm COB — measure the channel before you assume it. That one measurement is the difference between swapping a strip and remounting all four sides.
+The frame is 150 cm; that is the premise, not a variable. **You have the strip and it is already mounted in profile** — four runs, ready to wire — so Build A costs nothing further in LEDs. You have a full-size, full-working frame this week, on a supply you already own, at six times the pixel density of the final build. Everything except the strip, the supply and the supply's mains side carries straight over to Build B: the carcass, the controller, the DC wiring, the software. The LRS needs an earthed enclosure of its own (§ 12). The profiles carry over too *if* their inner width takes a 10 mm COB — measure the channel before you assume it. That one measurement is the difference between swapping a strip and remounting all four sides.
 
 | Build A         | Figure          | Note                                                                                                                          |
 |-----------------|-----------------|-------------------------------------------------------------------------------------------------------------------------------|
@@ -67,15 +67,17 @@ The frame is 150 cm; that is the premise, not a variable. **You have the strip a
 | Pixels          | 540             | 135 a side, 1.1 cm pitch — against 21 a side on the 24 V COB                                                                  |
 | Supply          | HDR-60-5        | **owned** · 5 V · 6.5 A · 32.5 W, DIN rail, covered terminals                                                                 |
 | Full-white draw | 32.4 A          | 540 × 60 mA — five times what the supply gives                                                                                |
-| Usable ceiling  | ≈20 % white     | saturated colours run much brighter; it is only white that is capped                                                          |
+| Usable ceiling  | ≈15 % white     | saturated colours run much brighter; it is only white that is capped                                                          |
 | Wiring          | 4 × 1.5 m       | one run per side, each fed from its own output                                                                                |
-| Injection       | if the ends dim | 1.5 m at 5 V is borderline — feed the far end of a run too if you see it fall off                                             |
+| Injection       | required        | 1.5 m at 5 V sags visibly — feed the far end of every run too (§ 06)                                                         |
 
-> **Turn the brightness limiter ON for this one.** The opposite of the advice for Build B, and for a good reason: ABL's maths is built around 5 V strips, so here it is correct. Set the maximum current to **6000 mA** — leaving headroom for the ESP32 on the same supply — and WLED caps brightness itself instead of browning out.
+> **Turn the brightness limiter ON for this one.** The opposite of the advice for Build B, and for a good reason: this supply is five times smaller than what the strip can ask for. Set the maximum current to **5000 mA**, as 4 × 1250 mA per output (§ 08, step 06), and WLED caps brightness itself instead of browning out. Why 5000 and not 6000: 6000 mA is 92 % of the supply's 6.5 A, held continuously, in a closed box, with the ESP32 drawing from the same 5 V rail. 5000 mA leaves the supply at about 77 % and cool enough to run all evening.
 
 > **Count the LEDs before you set anything.** The listing says both "90 LEDs/m" and "100 pixels/m", which cannot both be true — on WS2813 one LED is one pixel. Count the LEDs in 10 cm and multiply up; that number, not the advert, is what goes into WLED. You are not buying any more of this strip: the four runs are already cut and in the profiles.
 
-Two things this build will not do. It will not photograph people warmly — WS2813 is RGB, so its white is mixed from three colours and reads thin and slightly green on skin. And at 32 W against Build B's 120 W it is a moody, dark-room light rather than a bright one, which suits the reference shots but not a lit space. Resist buying a bigger 5 V supply to fix that: it is 30 A of supply for a strip you are going to replace. Put the money toward the COB instead and live with the cap.
+> **See Build B's resolution before you buy its strip.** Once Build A is lit (§ 08), open each of the four segments in WLED and set **Grouping** to **6**. Six of your 1.1 cm pixels then move as one 6.7 cm block — 22½ blocks a side, as close to Build B's 21 blocks of 7.1 cm as 135 allows. Run the sweep, the comet and the sparkle and look at the frame from where people will stand. If the steps in the gradient and the size of a spark are acceptable, the 84-pixel frame will be too; if not, you have found out for the price of a setting instead of two reels. Set Grouping back to 1 afterwards.
+
+Two things this build will not do. It will not photograph people warmly — WS2813 is RGB, so its white is mixed from three colours and reads thin and slightly green on skin. And at 25 W against Build B's 120 W it is a moody, dark-room light rather than a bright one, which suits the reference shots but not a lit space. Resist buying a bigger 5 V supply to fix that: it is 30 A of supply for a strip you are going to replace. Put the money toward the COB instead and live with the cap.
 
 If you would rather not spend anything on a strip you will retire, the alternative is to cut a metre off for the bench, prove the software on that, and build the frame once in RGBW. You lose the full-size playground; you save the top-up.
 
@@ -85,7 +87,7 @@ What changed between the plan you wrote and the one in this manual, and why. The
 
 #### 01 · COB will not go round a corner — so don't make it
 
-Four separate 150 cm strips, one per side, each on its own Dig-Quad output. No data crosses a corner, only power — and each side becomes a natural WLED segment, which is how the app already thinks about the frame. This is what decides Dig-Uno against Dig-Quad: take the **Quad**.  
+Four separate 150 cm strips, one per side, each on its own Dig-Quad output. No strip hands its data on round a corner; every side has its own feed from the box — and each side becomes a natural WLED segment, which is how the app already thinks about the frame. This is what decides Dig-Uno against Dig-Quad: take the **Quad**.  
 → § 06 — the arrow, and the four corners
 
 #### 02 · One supply, not four
@@ -96,17 +98,19 @@ The v1.0 plan had a Mean Well per side. Use one — and the reason is not cost, 
 #### 03 · Power up in the opposite order
 
 Your Step 2 starts by connecting the supply to 230 V. Make that the **last** action, not the first. Wire the DC side completely, check polarity at every terminal, then energise.  
-→ § 08 — step 07
+→ § 08 — step 10
 
-#### 04 · The LRS is an open-frame supply
+#### 04 · The two supplies are built differently — treat them differently
 
-Mean Well LRS units have exposed 230 V screw terminals by design; they are meant to be built into an enclosure. In a piece the public stands inside: closed box, strain-relieved IEC inlet, **aluminium profiles bonded to earth**, RCD-protected circuit. Worth an electrician's look before it is ever shown publicly.  
+**Build B — the LRS is an open-frame supply.** Mean Well LRS units have exposed 230 V screw terminals and an earth (FG) terminal by design; they are meant to be built into an enclosure, with that earth terminal connected. **Build A — the HDR-60-5 is not.** It is a class II DIN-rail supply: covered terminals and no earth terminal at all, so nothing in the box is earthed through it. What both builds share, in a piece the public stands inside: closed box, strain-relieved IEC inlet, **aluminium profiles bonded to earth**, RCD-protected circuit. Worth an electrician's look before it is ever shown publicly.
+
+**Two more things on the LRS, before it ever sees mains.** Look for the 115/230 V selector switch on its side and check that it reads **230 V**: on 115 V a European socket destroys it. And the T1A inlet fuse belongs to the small HDR; the LRS draws far more, so take the fuse value from the Mean Well datasheet (expect something like T3.15A to T4A).  
 → § 06 — the earth conductor
 
-#### 05 · WLED's brightness limiter is right for one build and wrong for the other
+#### 05 · WLED's brightness limiter is needed on one build and not on the other
 
-**On** at 6000 mA for Build A, where the supply is deliberately smaller than worst case. **Off** for Build B, where the same arithmetic is meaningless and the supply covers the real worst case instead.  
-→ § 08 — step 09
+**On** at 5000 mA for Build A, where the supply is deliberately smaller than worst case. **Off** for Build B, where the supply covers the real worst case. The limiter would work there too — it multiplies a milliamps-per-pixel figure, whatever the voltage — but there is nothing left for it to protect.  
+→ § 08 — step 06
 
 #### 06 · The Pi does not gate the light coming on
 
@@ -123,30 +127,30 @@ Your note says face the LEDs inward or at the wall. Those are different pieces. 
 
 Before any cable makes sense, this does. It is the difference between wiring by instruction and wiring by understanding.
 
-Your strip is not a light. It is **540 small computers in a row**, each with a red, a green and a blue LED and a chip that can only do one thing: listen.
+Your strip is not a light. It is **540 small computers in four rows of 135**, one row per side and per output, each with a red, a green and a blue LED and a chip that can only do one thing: listen.
 
-![Diagram: the controller sends 540 packets of 24 bits down one wire; each pixel keeps the first packet and forwards the rest](images/build-manual-1.svg)
+![Diagram: one output sends 135 packets of 24 bits down one wire; each pixel keeps the first packet and forwards the rest](images/build-manual-1.svg)
 
-The controller sends one long burst down a single wire: 24 bits for pixel 1, then 24 for pixel 2, and so on, 540 times. Each chip swallows the first 24 bits it hears, sets its own three LEDs to that brightness, and passes everything remaining to its neighbour. There is no addressing, no reply, no acknowledgement. **A pixel's position in the chain is its only identity.**
+Each output sends one long burst down a single wire: 24 bits for pixel 1, then 24 for pixel 2, and so on, 135 times — and all four outputs do it at once. Each chip swallows the first 24 bits it hears, sets its own three LEDs to that brightness, and passes everything remaining to its neighbour. There is no addressing, no reply, no acknowledgement. **A pixel's position in the chain is its only identity.**
 
-- **The strip is one-way.** That is what the little arrows printed on it mean. Feed data into the wrong end and pixel 540 is listening at a door nobody is knocking on.
-- **A dead chip kills everything after it.** Not because the power stopped — because the message stopped. If side two goes dark from the ninetieth LED onward, you are looking for one failed chip, not a wiring fault.
-- **The count has to be exact.** Tell WLED 540 when there are 500 and the last 40 packets fall off the end of the strip into nothing. Tell it 500 when there are 540 and the last forty pixels never get told anything and sit dark.
+- **The strip is one-way.** That is what the little arrows printed on it mean. Feed data into the wrong end and pixel 135 is listening at a door nobody is knocking on.
+- **A break in the chain kills everything after it.** Not because the power stopped — because the message stopped. If side two goes dark from the ninetieth LED onward, look at that spot. On WS2813 the backup line carries the message past one dead chip (§ 05), so a dark tail means a broken joint, two dead chips side by side, or a strip that is really a WS2812.
+- **The count has to be exact.** Tell WLED 135 when there are 125 and the last 10 packets fall off the end of the strip into nothing. Tell it 125 when there are 135 and the last ten pixels never get told anything and sit dark.
 - **Timing is not negotiable.** A zero and a one are the same 1.25 µs pulse with a different shape — about 400 nanoseconds of difference. There is no clock wire to keep both ends in step, so the strip trusts the controller's stopwatch absolutely.
 
 > **Go deeper — why this rules out the Raspberry Pi**
 >
-> 400 nanoseconds is roughly the time light takes to cross a room. To hold that, a chip has to do nothing else at all in that instant.
+> 400 nanoseconds is the time light takes to travel 120 metres. To hold that, a chip has to do nothing else at all in that instant.
 >
 > The ESP32 on your Dig-Quad has dedicated hardware for exactly this — it clocks the pulses out of a peripheral while the processor gets on with other things. It cannot be interrupted, because the processor isn't doing the work.
 >
-> A Raspberry Pi runs Linux, which is designed to be *fair*, not *punctual*. It will happily pause your program for half a millisecond to deal with the network card. Half a millisecond is four hundred pixels of garbage.
+> A Raspberry Pi runs Linux, which is designed to be *fair*, not *punctual*. It will happily pause your program for half a millisecond to deal with the network card. Half a millisecond is four hundred bits — some seventeen pixels of garbage, and everything after them out of step.
 >
 > Hence the split: **the controller makes light, the Pi makes decisions.** In Phase 2 the Pi will look at a camera and say "warmer, brighter, from the left" — and the ESP32 will translate that into 12,960 precisely-shaped pulses.
 
 **540 — Pixels** · 135 a side, at 90 LEDs per metre. Count them in 10 cm to be sure.
 
-**16.2 ms — Per frame** · 12,960 bits at 1.25 µs each. Your ceiling is about 60 frames a second.
+**≈ 4 ms — Per frame** · 135 pixels × 24 bits at 1.25 µs on each output. The four outputs send at the same time, so the longest run sets the time, not all 540 pixels in a row. That would allow over 200 frames a second; WLED's own refresh rate (42 a second by default) is the real limit, not the wire.
 
 **32 A — If unlimited** · What 540 RGB pixels would draw at full white, if nothing stopped them.
 
@@ -208,7 +212,7 @@ This is the register. Swatches are the real jacket colours, so you can match the
 
 `IEC C14 inlet → HDR-60-5 · L`
 
-The one that is dangerous. It carries the 230 V push from the wall into the supply. **The fuse in the IEC inlet sits in this line**, so a fault opens the live conductor first.
+The one that is dangerous. It carries the 230 V push from the wall into the supply. **The fuse in the IEC inlet sits in this line.** Do not read that as "a blown fuse makes the box safe": a Dutch plug goes in either way round, so this wire may turn out to be the neutral. Always pull the plug.
 
 ##### Neutral — blue · 1.0 mm²
 
@@ -218,13 +222,16 @@ The return path. Current that goes in the brown comes back out the blue — **ex
 
 ##### Earth — green/yellow · 1.5 mm²
 
-`IEC earth pin → enclosure stud → aluminium profiles`
+Build A: `IEC earth pin → its own gland → all four aluminium profiles`  
+Build B: `IEC earth pin → enclosure stud → LRS · FG and all four aluminium profiles`
 
 This wire does nothing. Every day, for years, it carries no current at all. It exists for **the one second when a live conductor touches metal** — then it gives that fault a path so easy that hundreds of amps flow instantly and the RCD trips, instead of the current finding its way through whoever is leaning on the frame.
 
+**How it runs differs per build.** The HDR-60-5 of Build A is class II — double-insulated, no earth terminal — so the earth has nothing to land on inside the box. It goes straight from the inlet's earth pin out through its own cable gland to the profiles: a ring tag on each of the four, linked side to side, because anodising does not conduct and a corner joint is no earth path. Build B's LRS is class I, so its FG terminal needs earth too: there the wire lands on a stud in the enclosure first, with one lead to the LRS and one out to the profiles.
+
 > **Go deeper — why the profiles specifically**
 >
-> Your frame is a rectangle of exposed aluminium that people are invited to stand inside and touch, and it shares a box with 230 V on open screw terminals. If a strand of live ever works loose and lands on the chassis, the aluminium becomes live and nothing tells you.
+> Your frame is a rectangle of exposed aluminium that people are invited to stand inside and touch, and it shares a box with 230 V — behind covers on Build A's HDR, on open screw terminals on Build B's LRS, but in the same box either way. If a strand of live ever works loose and lands on the chassis, the aluminium becomes live and nothing tells you.
 >
 > Bonded to earth, the same accident becomes a dead short. The RCD sees the imbalance between brown and blue — current leaving that isn't coming back — and disconnects in under 40 milliseconds.
 >
@@ -238,7 +245,7 @@ This wire does nothing. Every day, for years, it carries no current at all. It e
 
 `HDR · +V → 7.5 A ATO fuse → Dig-Quad · +`
 
-Every amp the whole frame draws passes down this one wire — up to 6.5 A. That is why it is the thickest conductor on the board, and why it is the only one with its own fuse.
+Every amp the whole frame draws passes down this one wire — up to 6.5 A. That is why it is the thickest conductor on the board, and why it has the largest fuse of the five.
 
 > **Go deeper — the fuse protects the cable, not the board**
 >
@@ -246,7 +253,7 @@ Every amp the whole frame draws passes down this one wire — up to 6.5 A. That 
 >
 > Think about what a short circuit is. If the red and black touch somewhere between the supply and the board, the only thing limiting the current is the resistance of the cable itself — which is nearly nothing. The supply pushes as hard as it can into that. The cable is now a heating element, inside a closed box, and nothing is on fire yet only because the supply gave up first.
 >
-> The 7.5 A rating comes from the cable: 1.5 mm² safely carries well over that, so the fuse blows long before the insulation gets warm. It is sized **above** your working current (6.5 A) and **below** what the cable can survive. That is the entire calculation.
+> The 7.5 A rating comes from the cable: 1.5 mm² safely carries well over that, so nothing that gets past the fuse can overheat the cable. On Build A the HDR usually limits or shuts down before the fuse goes: it cannot deliver much more than its 6.5 A, and a blade fuse only slightly overloaded takes minutes. The fuse is there for the day the supply's own protection fails, and for Build B, whose supply can deliver more. It is sized **above** your working current (6.5 A) and **below** what the cable can survive. That is the entire calculation.
 >
 > Semiconductors, by the way, cannot be protected by fuses at all. They fail in microseconds; a fuse takes milliseconds. The fuse is for the copper and the box.
 
@@ -276,7 +283,9 @@ The way back. Current is a loop — nothing "gets used up" in the LEDs. Every am
 
 `Dig-Quad output · + → 3 A ATO fuse → strip 5 V pad`
 
-Feeds one side, about 1.5 A once the limiter is doing its work. The 3 A fuse protects **this thinner cable**, which is why it is a smaller number than the main feed — thinner wire, lower fuse.
+Feeds one side, at most 1.25 A once the limiter is doing its work. The 3 A fuse protects **this thinner cable**, which is why it is a smaller number than the main feed — thinner wire, lower fuse.
+
+> **Look at the board before you buy fuse holders.** The Dig-Quad has fuses of its own, and the register and the diagrams draw the 3 A fuse as a separate part. If your v3 has a replaceable fuse per output, put 3 A in that and leave the four inline holders out. Check the fuse type on the board or on quinled.info — this has not been verified for the v3.
 
 ##### GND — black · 0.75 mm²
 
@@ -288,7 +297,7 @@ Return path *and* signal reference, in the same wire. Never run a data line to a
 
 `Dig-Quad output · D → strip DI pad · arrow pointing away`
 
-The whole picture, one side of it, 60 times a second. **No current worth mentioning flows here** — it is a voltage that wiggles. This wire could be hair-thin and work perfectly; it is 0.75 mm² only because it came in the same jacket as the others.
+The whole picture, one side of it, many times a second — 42 at WLED's default refresh rate. **No current worth mentioning flows here** — it is a voltage that wiggles. This wire could be hair-thin and work perfectly; it is 0.75 mm² only because it came in the same jacket as the others.
 
 > **Go deeper — the arrow, and the four corners**
 >
@@ -296,7 +305,7 @@ The whole picture, one side of it, 60 times a second. **No current worth mention
 >
 > This one-way flow is also the reason each side gets its own output. If you ran one continuous data line round all four sides, every corner would need a soldered joint carrying a 1.25-microsecond pulse — and a corner joint is exactly what gets knocked loose in transport. One broken corner and everything past it goes black.
 >
-> Four outputs means **no data ever crosses a corner**. Only power does, and power does not care about being interrupted for a microsecond.
+> Four outputs means **no strip ever hands its data on round a corner**. Each side gets data and power straight from the box, in one cable of its own.
 
 ##### Spare core — white · 0.75 mm²
 
@@ -310,9 +319,9 @@ Deliberately unused. You are pulling cable through a frame you are about to clos
 
 ##### V+ and GND, second feed — red + black · 0.75 mm²
 
-`same output terminal → the far end of that side's strip`
+`that side's V+, after its 3 A fuse, and its GND → the far end of that side's strip`
 
-Runs alongside the strip and feeds it from the other end as well. **No data** — power only. At 24 V you could skip this. At 5 V over 150 cm you cannot.
+Runs alongside the strip and feeds it from the other end as well. **No data** — power only. Take the red *after* the 3 A fuse: tapped before it, a blown fuse would leave the strip fed from the other end. Two wires in one terminal go in one twin ferrule. At 24 V you could skip this. At 5 V over 150 cm you cannot.
 
 > **Go deeper — why 5 V sags where 24 V doesn't**
 >
@@ -358,11 +367,11 @@ One output at pad level. The spare core, the backup-input jumper and the injecti
 
 ### 08 · The build, in order
 
-The sequence is chosen so that every irreversible action happens after the thing that would have warned you about it. Do not reorder it, particularly the last three.
+The sequence is chosen so that every irreversible action happens after the thing that would have warned you about it. Do not reorder it: everything WLED needs to know is set on USB power, before the supply is ever connected, and the mains wiring is metered before it is ever live.
 
 1.  #### Flash WLED with nothing else connected
 
-    **Do:** plug the Dig-Quad into your computer by USB, open install.wled.me in Chrome or Edge, install. No supply, no strip, nothing in the terminals.
+    **Do:** plug the Dig-Quad into your computer by USB, open install.wled.me in Chrome or Edge, and install the **ESP32 Ethernet** build — it reports itself as `ESP32_Ethernet`; the plain ESP32 build has no Ethernet driver, and the cable would do nothing. No supply, no strip, nothing in the terminals.
 
     You are proving the board arrived alive while there is nothing attached that could be damaged and nothing attached that could confuse the diagnosis. If this step fails, you know with certainty it is the board or the cable — and that is worth a great deal later, when something fails and you need one thing you can trust.
 
@@ -388,51 +397,76 @@ The sequence is chosen so that every irreversible action happens after the thing
 
     Two wires on one small pad and a blob of solder is precisely where a stray strand bridges the rails. If that bridge exists, the moment you apply power the supply sees a dead short — and the Dig-Quad is what pays for it. Ten seconds per tail, four tails.
 
-5.  #### Light one run on the bench
+5.  #### Put it on the network and pin its address
 
-    **Do:** one strip, one output, supply connected, everything loose on the bench. Get it lighting. Send pure red from WLED and see what actually comes out.
+    **Do:** still on USB power, nothing in the terminals. The first time only, join the WLED-AP hotspot the board opens when it has no network (password `wled1234`) and browse to 4.3.2.1. In *Config → WiFi & Network Settings*, set **Ethernet Type** to **QuinLED Uno/Quad**, leave the Wi-Fi network name empty, and set the mDNS address to life-frame. Save, plug in the network cable and let it restart. Then add a DHCP reservation in the router so its address never changes.
 
-    You are testing four separate assumptions at once — that the reel is good, that your soldering is sound, that the pixel count is right, and that the colour order is what you think. Finding any of them wrong now costs minutes. Finding it after the frame is closed up costs an afternoon.
+    Until Ethernet Type is set, the board does not know which pins its network chip sits on, so the cable does nothing — that is why the hotspot is needed once. *QuinLED Uno/Quad* is the entry for your v3 board; *QuinLED v4 Uno/Quad* is a different board and will not work. There are no Wi-Fi details to fill in: on this build the network is the cable, which is the whole reason you chose the LAN version.
+
+    The hostname is what your Pi scripts talk to — life-frame.local — so pinning it now means none of your later code has an IP address baked into it.
+
+6.  #### Tell WLED what it is actually driving
+
+    **Do:** still on USB power, open *Config → LED & Hardware*. A fresh board has one output of 30 LEDs on GPIO 4; change that to four outputs of 135 pixels, starting at 0, 135, 270 and 405. Give each output the **GPIO** the QuinLED pinout page lists for LED1 to LED4 on the **v3** board — they differ per revision, so do not copy them from a forum. LED type WS281x, RGB. Colour order tested, not assumed — commonly GRB. **Brightness limiter ON, with *Use per-output limiter* ticked, 1250 mA on each of the four outputs and *mA/LED* on Custom, 60 mA** — 5000 mA together. Tick ***Make a segment for each output*** as well.
+
+    The four start positions with *Make a segment for each output* are what turn the frame into four sides the app and the Pi can address separately; with that box ticked WLED makes them again at every start. The sides count clockwise, seen from the front: top from left to right, right from top to bottom, bottom from right to left, left from bottom to top. If a side has to be fed from its other end, tick **Reversed** on that output. The limiter is the structural one: your strip can ask for 32 A and your supply has 6.5. With ABL on, WLED does that arithmetic itself and caps brightness so the demand always fits. With it off, the supply sags, colours shift, and the ESP32 browns out and reboots — which looks like a software fault and isn't.
+
+    > **Why per output, and not one total.** The four outputs share one supply, but each has its own 3 A fuse. A single total lets one side take nearly all of it: one side full white with the other three black — exactly step 11 — asks about 8 A (135 × 60 mA), and a 5000 mA total would let close to 5 A of that through a 3 A fuse. WLED can limit each output on its own (*LED & Hardware → Use per-output limiter*, there since 0.15 and still in 16.0), but it does one or the other, not both: tick it and the total field becomes the sum of the four outputs. So you set the total by choosing the four numbers — four times 1250 mA is the same 5000 mA — and no side gets more than its share.
+
+    > **It is a calculation, not a measurement.** WLED adds up what the pixels should draw, from the *mA/LED* figure you give it, and holds back 120 mA for the ESP32. The menu starts at 55 mA; this manual counts 60, and on 55 the real current could end up about 9 % higher than the limit you set. The fuses stay in for whatever the calculation misses.
+
+    > **This is the one setting that is opposite on Build B.** There the supply is sized for the real worst case, so the limiter can stay off. Here it cannot: off on Build A and nothing stands between the strip's 32 A and a 6.5 A supply.
+
+7.  #### Wire the mains side and the earth, with the plug out
+
+    **Do:** take the mains lead out of the inlet and keep it in your sight. Brown from the inlet's fused L tag to the HDR's L, blue from N to N, insulated terminals on the inlet tags and ferrules at the HDR. Bring the green/yellow wire from the inlet's earth tag out of the box, long enough to reach the profiles. Then meter, plug still out: L to N, L to earth and N to earth must *not* beep, and neither may L or N to the HDR's +V or −V.
+
+    This is the only wiring in the project that can kill, so it is done once, on its own, with nothing else on the bench. From here on the box is **closed whenever the mains lead is in it** — also for the bench test in the next step. The HDR's own terminals are covered; the tags on the back of the inlet are not.
+
+    > **Pull the plug, never trust the fuse.** A Dutch plug fits the socket both ways round, so the wire you call live may be the neutral. A blown inlet fuse then leaves the whole box live. If you have never wired a mains inlet, this is the step to have someone do with you.
+
+8.  #### Light one run on the bench
+
+    **Do:** plug out. Supply → main fuse → board, then one strip on output 1, with the earth wire on its profile. Walk the terminals: red to +, black to −. Close the box over the mains side, plug in, and get it lighting. Send pure red from WLED and see what actually comes out.
+
+    You are testing four separate assumptions at once — that the reel is good, that your soldering is sound, that the pixel count is right, and that the colour order is what you think. Finding any of them wrong now costs minutes. Finding it after the frame is closed up costs an afternoon. Pull the plug again before you go on.
 
     > **Expect this:** if the first pixel shows nonsense while everything after it is fine, that is the 3.3 V threshold problem, not a broken strip — pixel one is cleaning the signal up for the rest. The Dig-Quad has a level shifter on board and should prevent it. If you see it anyway, check your board revision against the official QuinLED pinout before you suspect the strip — the data-output arrangement is not identical across revisions.
 
-6.  #### Wire the DC side completely, mains still unplugged
+9.  #### Wire the DC side completely, mains still unplugged
 
-    **Do:** supply → main fuse → board. Then each side's tail into its own output: red, black, green. Then the injection pairs to the far ends. Ferrules on every stranded end. Fuses seated last.
+    **Do:** each side's tail into its own output: red, black, green. Then the injection pairs to the far ends, the red after that side's 3 A fuse. Ferrules on every stranded end. Fuses seated last.
 
     Everything is dead while you do this, so a mistake is just a mistake — findable with a meter, fixable with a screwdriver. This is the moment the whole ordering exists to protect.
 
     > **Ferrules are not optional.** Bare stranded wire under a screw works loose over months and heats up where it loosens. That is the difference between a prototype on a bench and something that hangs in a public space for a season.
 
-7.  #### Check polarity at every terminal, then energise
+10. #### Bond the profiles, check everything, close the box, then energise
 
-    **Do:** walk every screw terminal in the box. Red to +, black to −, no stray strand crossing between them. *Then* plug in the 230 V.
+    **Do:** four things, plug still out.
+
+    - **Earth:** the green/yellow wire onto a ring tag on each of the four profiles. Meter from the earth pin of the inlet to every profile, on bare metal: well under 1 Ω, all four.
+    - **Insulation:** the L and N pins of the inlet to any profile, and to + and − on the DC side: open, no beep.
+    - **Polarity:** walk every screw terminal in the box. Red to +, black to −, no stray strand crossing between them.
+    - **Close the box.** Glands tightened, lid on, screws in.
+
+    *Then* plug in the 230 V, into a socket with earth on an RCD-protected circuit.
 
     Reverse polarity on the board's input is not something a fuse can save you from. Silicon fails in microseconds; a fuse takes milliseconds to notice. You would see a small spark, and the Dig-Quad would be finished before the fuse had begun to warm up.
 
-    > **The LRS and HDR have exposed mains terminals by design.** They are components meant to be built into an enclosure, not left on a bench near your hands. Before this is ever shown publicly: closed box, strain-relieved IEC inlet, profiles bonded to earth, RCD-protected circuit. Worth an electrician's fifteen minutes.
+    > **Mains is still in the box, whichever supply you use.** Build B's LRS has exposed mains terminals by design. Build A's HDR-60-5 has covered terminals and, being class II, no earth terminal — but the IEC inlet's live, neutral and earth tags are bare until the box is closed, and the earth wire runs from the inlet straight to the profiles (§ 06). Both supplies are components meant to be built into an enclosure, not left on a bench near your hands. So: never energised open, not even on the bench. Before this is ever shown publicly, have an electrician look at it; it is worth the fifteen minutes.
 
-8.  #### Put it on the network and pin its address
-
-    **Do:** join the WLED-AP hotspot, give it your network details, set the hostname to life-frame. Then add a DHCP reservation in the router so its address never changes.
-
-    The hostname is what your Pi scripts talk to — life-frame.local — so pinning it now means none of your later code has an IP address baked into it.
-
-9.  #### Tell WLED what it is actually driving
-
-    **Do:** four outputs of 135 pixels, starting at 0, 135, 270 and 405. LED type WS281x, RGB. Colour order tested, not assumed — commonly GRB. **Brightness limiter ON at 6000 mA.**
-
-    The four start positions are what turn the frame into four named sides the app and the Pi can address separately. The limiter is the structural one: your strip can ask for 32 A and your supply has 6.5. With ABL on, WLED does that arithmetic itself and caps brightness so the demand always fits. With it off, the supply sags, colours shift, and the ESP32 browns out and reboots — which looks like a software fault and isn't.
-
-    > **This is the one setting that is opposite on Build B.** ABL works from a milliamps-per-LED figure that only makes sense at 5 V, so it is right here and meaningless on the 24 V frame. On Build B you turn it off and size the supply for the real worst case instead. Backwards on either build and you have exactly the wrong protection.
-
-10. #### Test each side alone, then all four
+11. #### Test each side alone, then all four
 
     **Do:** one side white, the other three black. Four times over. Then everything on.
 
+    With the per-output limiter from step 06, a lone white side tops out at about 1250 mA however bright you set it, so this is safe at full brightness. If you ever run without the per-output limiter, do this step at low brightness: under a single total, one white side can pull most of the supply through its 3 A fuse.
+
     A fault in one output is invisible when all four are lit — your eye reads the frame as working. Testing them one at a time is the only way to find a side that is half-lit, a run whose colour order differs, or an output whose fuse you forgot to seat.
 
-11. #### Leave it on for an hour
+    **Then make it remember.** Set a look you like, save it as preset 1, and enter 1 at *Config → LED & Hardware → Apply preset … at boot*. Pull the plug, wait ten seconds, plug it back in: same address, same look, four sides. Without that number WLED starts on its default instead of your preset.
+
+12. #### Leave it on for an hour
 
     **Do:** full white, an hour, then put your hand on the profiles and on the supply enclosure.
 
@@ -440,7 +474,7 @@ The sequence is chosen so that every irreversible action happens after the thing
 
 ### 09 · WLED settings
 
-Four of these differ between the two builds, and getting the wrong set in is the most likely way to waste an evening. **The left column is what you enter now.**
+Several of these differ between the two builds, and getting the wrong set in is the most likely way to waste an evening. **The left column is what you enter now.**
 
 | Setting            | Build A — 5 V, now | Build B — 24 V, later | Why                                                                                                                                          |
 |--------------------|--------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -448,12 +482,14 @@ Four of these differ between the two builds, and getting the wrong set in is the
 | Outputs            | 4 × 135 px         | 4 × 21 px             | starting at 0, 135, 270, 405 — against 0, 21, 42, 63 — whichever build you are on, this must match what you counted                          |
 | Colour order       | test it            | test it               | commonly GRB on WS2813, GRBW on WS2814 — send pure red and see what comes out                                                                |
 | Auto white mode    | n/a                | Accurate              | there is no white channel to manage on Build A                                                                                               |
-| Brightness limiter | ON · 6000 mA       | OFF                   | ABL's arithmetic only makes sense at 5 V — see correction 05 — off on Build A and the supply browns out under the 32 A the strip can ask for |
+| Brightness limiter | ON · per output, 4 × 1250 mA (5000 mA together) | OFF | Build B's supply covers the worst case, Build A's does not — see correction 05 — off on Build A and the supply browns out under the 32 A the strip can ask for; 5000 rather than 6000 because 6000 is 92 % of the supply, continuously, in a closed box, with the ESP32 on the same rail; per output, so no side can pull the whole budget through its 3 A fuse; with *mA/LED* on Custom, 60 — see step 06 |
+| Segments           | *Make a segment for each output* ON | the same | WLED then makes the four sides itself at every start                                                                          |
+| Data pins          | v3 pinout          | the same              | one GPIO per output, from the QuinLED page for your board revision                                                                          |
 | Hostname           | life-frame         | life-frame            | plus a DHCP reservation on the router                                                                                                        |
 
 ### 10 · The Pi side
 
-Three files, no dependencies beyond the standard library — nothing to install on a fresh Pi OS.
+Five Python files in [`pi/`](../pi/), no dependencies beyond the standard library — nothing to install on a fresh Pi OS. They have not been run against the real controller yet; see [`pi/README.md`](../pi/README.md).
 
 `wled.py` — the JSON API client — read info and state, apply state, look effects up by name
 
@@ -461,7 +497,11 @@ Three files, no dependencies beyond the standard library — nothing to install 
 
 `test_link.py` — your Step 4.3 — four checks, then lights each side in turn so you can confirm by eye
 
-    # one-time: write the four-side segment layout into the controller
+`presets.py` — writes ten fixed looks into WLED, sets the one that comes up at power-up, and sets a daily on and off time
+
+`bridge.py` — serves the controller app on your network over plain http and gives its Device pane a live link: it passes states on to WLED and streams the page's pixels over DDP
+
+    # after wiring: write the four-side segment layout into the controller, with names
     python3 frame.py --host life-frame.local --setup
 
     # prove the link (this is the Phase 1 finish line)
@@ -472,9 +512,16 @@ Three files, no dependencies beyond the standard library — nothing to install 
     python3 frame.py --sweep 8
     python3 frame.py --off
 
+    # ten fixed looks in the controller, and on and off by the clock
+    python3 presets.py --write
+    python3 presets.py --schedule 17:00-23:00
+
+    # on the Pi: start bridge.py by itself, with flashing limited to 3 a second
+    ./install-service.sh --host life-frame.local --public
+
 > **One number decides all of this** **`PIXELS_PER_SIDE = 135` near the top of `frame.py`.** That is Build A, and `test_link.py` now follows it rather than keeping its own copy. Confirm it against the LEDs you counted before you run `--setup`: get it wrong and the controller is told to address the wrong number of pixels, silently. Moving to Build B is that one line, changed to 21.
 
-One architectural note for later: HTTP is right for *"go amber at 70 %"* and wrong for animation. Every call reopens a connection and re-renders the whole state, so a camera-driven effect will stutter. When Phase 2 needs the Pi to push frames, switch to **DDP over UDP** on port 4048 — WLED listens for it natively and falls back to its own effects when the stream stops. The note is already in `wled.py` so you find it when you need it.
+One architectural note for later: HTTP is right for *"go amber at 70 %"* and wrong for animation. Every call reopens a connection and re-renders the whole state, so a camera-driven effect will stutter. When Phase 2 needs the Pi to push frames, switch to **DDP over UDP** on port 4048 — WLED listens for it natively and falls back to its own effects when the stream stops. The note is already in `wled.py` so you find it when you need it, together with `send_ddp()`, which `bridge.py` already uses to stream the controller app's pixels.
 
 ## Part IV · Reference
 
@@ -490,15 +537,15 @@ Worst case is every channel at full brightness across all four sides. You will n
 | Current at that load      | 32 A          | 5.0 A            | the whole argument for 24 V, in one row                                                                                       |
 | Supply                    | HDR-60-5      | LRS-200-24       | 6.5 A · 32.5 W against 8.8 A · 211 W                                                                                          |
 | Supply against worst case | 5× under      | 57 % load        | Build A relies on the limiter; Build B does not — LRS-150-24 also fits Build B, at 77 % — less margin, hotter                 |
-| Brightness limiter        | ON · 6000 mA  | OFF              | ABL's arithmetic only makes sense at 5 V                                                                                      |
-| Fuse per output           | 3 A ATO       | 3 A ATO          | protects the 0.75 mm² run, not the board                                                                                      |
+| Brightness limiter        | ON · 4 × 1250 mA per output | OFF | needed where the supply is smaller than the strip; per output, so one side alone stays under its fuse                                                                                      |
+| Fuse per output           | 3 A ATO       | 3 A ATO          | protects the 0.75 mm² run, not the board; on Build A the per-output limiter keeps each side at about 1250 mA                                                                                      |
 | Main DC feed              | 7.5 A ATO     | 7.5 A ATO        | protects the 1.5 mm² cable between supply and board                                                                           |
 | Wire, supply → board      | 1.5 mm²       | 1.5 mm²          | ≈ 16 AWG                                                                                                                      |
 | Wire, board → each side   | 0.75 mm²      | 0.75 mm²         | ≈ 18 AWG, 4-core: V+, GND, data, spare                                                                                        |
 | Current injection         | required      | not needed       | a third of a volt is 6 % of 5 V and 1 % of 24 V                                                                               |
-| Data timing               | 16.2 ms       | 3.4 ms           | 540 × 24 bits against 84 × 32 bits, at 1.25 µs a bit — Build A's ceiling is about 60 frames a second; Build B's is nearly 300 |
+| Data timing               | ≈ 4 ms        | ≈ 0.8 ms         | the four outputs send in parallel, so the longest one counts: 135 × 24 bits against 21 × 32 bits, at 1.25 µs a bit — the wire allows over 200 frames a second on Build A and far more on Build B; on both, WLED's refresh rate (42 by default) is the limit |
 
-> **The row that surprises people** **32 A against 5 A.** Build A looks like the gentler build because it is 5 V, and it is the opposite: three times the LEDs, each drawing its own current from a rail with six times less voltage to work with. That is why its supply cannot cover worst case and the limiter is structural rather than optional.
+> **The row that surprises people** **32 A against 5 A.** Build A looks like the gentler build because it is 5 V, and it is the opposite: more than six times the pixels, each drawing its own current, at a voltage almost five times lower. That is why its supply cannot cover worst case and the limiter is structural rather than optional.
 
 ### 12 · Bill of materials
 
@@ -507,15 +554,18 @@ Rows marked **owned** are already in the workshop. The prototype needs only the 
 | Part              | Spec                                                                                                                                                                                                                                         | Qty        |
 |-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
 | Strip — Build A   | **owned** · WS2813 5 V RGB, 90 LEDs/m — mounted in profile, 4 × 150 cm. 135 pixels a side — confirm by counting LEDs in 10 cm                                                                                                                | —          |
-| Supply — Build A  | **owned** · Mean Well HDR-60-5 — 5 V, 6.5 A, 32.5 W — DIN rail, covered terminals; run WLED's ABL at 6000 mA                                                                                                                                 | 1          |
+| Supply — Build A  | **owned** · Mean Well HDR-60-5 — 5 V, 6.5 A, 32.5 W — DIN rail, covered terminals; WLED's ABL at 4 × 1250 mA                                                                                                                                 | 1          |
 | Strip — Build B   | 24 V FCOB WS2814 RGBW, ≥ 576 LEDs/m, 2700–3000 K white, 10 mm — cut into 4 × 150 cm — one reel only yields three                                                                                                                             | 2 × 5 m    |
-| Controller        | QuinLED-Dig-Quad, ESP32 — take the external-antenna version — the ESP32 sits in a metal-lined frame                                                                                                                                          | 1          |
-| Supply — Build B  | Mean Well LRS-200-24 — 24 V, 8.8 A — LRS-150-24 fits too, at 77 % load and hotter                                                                                                                                                            | 1          |
-| Fuses             | ATO blade — 3 A per output, 7.5 A on the main feed                                                                                                                                                                                           | 4 + 1      |
+| Controller        | **ordered** · QuinLED-Dig-Quad v3, ESP32, LAN version — Ethernet, because the ESP32 sits in a metal-lined frame                                                                                                                                          | 1          |
+| Supply — Build B  | Mean Well LRS-200-24 — 24 V, 8.8 A — LRS-150-24 fits too, at 77 % load and hotter; selector switch on 230 V, own inlet fuse (§ 03, correction 04)                                                                                                                                                            | 1          |
+| Fuses             | ATO blade — 3 A per output, 7.5 A on the main feed; look at the board's own output fuses first (§ 06). Plus a T1A glass fuse for the inlet                                                                                                                                                                                           | 4 + 1 + 1  |
 | Aluminium profile | **owned for Build A** · U-channel with the strip already in it — measure the inner width: a 12 mm channel takes the 10 mm COB and Build B reuses these. Narrower and Build B needs its own, plus end caps — COB needs no diffuser either way | 4 × 150 cm |
-| Strip wire        | 4-core 0.75 mm² (18 AWG) — V+, GND, data, spare                                                                                                                                                                                              | ≈ 6 m      |
+| Strip wire        | 4-core 0.75 mm² (18 AWG) — V+, GND, data, spare                                                                                                                                                                                              | ≈ 10 m     |
+| Injection wire    | 2-core 0.75 mm² (18 AWG) — a second feed to the far end of each side; settle where the enclosure sits first (§ 16) | ≈ 10 m |
+| Earth wire        | 1.5 mm² green/yellow, ring tags — inlet to all four profiles | ≈ 8 m |
+| Mains wire        | 1.0 mm² brown and blue, insulated terminals for the inlet; a C13 mains lead | ≈ 0.5 m each |
 | DC feed wire      | 2-core 1.5 mm² (16 AWG), supply to board                                                                                                                                                                                                     | ≈ 1 m      |
-| Enclosure         | Closed box for the LRS, IEC inlet with fuse, earth bonding to the profiles                                                                                                                                                                   | 1          |
+| Enclosure         | Closed box — a DIN box for the HDR (Build A), a box with an earth stud for the LRS (Build B) — IEC inlet with fuse, earth bonding to the profiles                                                                                                                                                                   | 1          |
 | Mini-computer     | Raspberry Pi 5 (4 GB) or Pi 4 Model B (4 GB)                                                                                                                                                                                                 | 1          |
 | Pi supply         | Official USB-C, 5.1 V / 5 A — the Pi 5 genuinely wants the 5 A unit — undervolting throttles it                                                                                                                                              | 1          |
 | Storage           | MicroSD 32 GB, Class 10, App Class A2                                                                                                                                                                                                        | 1          |
@@ -529,7 +579,7 @@ One thing decides the order in which you do this: **the controller has the longe
 
 | Part                                                | Where                                                                                                                                                                   | Watch for                                                                                                                              |
 |-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| QuinLED Dig-Quad                                    | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — from about \$39.50; take the **AE** variant for the external antenna                            | ships from China — reckon on a few weeks and possible import VAT. Order it first.                                                      |
+| QuinLED Dig-Quad                                    | [quinled.shop](https://quinled.shop/product/dig-quad/) → ALLNET China — from about \$39.50; the **LAN** version with the Ethernet port — **ordered**                            | ships from China — reckon on a few weeks and possible import VAT. Order it first.                                                      |
 | …or skip it                                         | ESP32 board + 74AHCT125 level shifter + fuse holder, from [TinyTronics](https://www.tinytronics.nl/) (Tilburg) or [Kiwi Electronics](https://www.kiwi-electronics.com/) | days not weeks, and cheaper — but you are building the fusing and terminals yourself                                                   |
 | Raspberry Pi 5, official 5.1 V/5 A supply, A2 card  | [Kiwi Electronics](https://www.kiwi-electronics.com/en/brand-raspberry-pi) — NL, approved reseller                                                                      | nothing waits on this; buy it last if money is tight                                                                                   |
 | Mean Well LRS-200-24                                | [Kiwi](https://www.kiwi-electronics.com/en/brand-mean-well), TME, Reichelt, Conrad                                                                                      | TME is usually cheapest on Mean Well in the EU                                                                                         |
@@ -549,10 +599,10 @@ Symptoms map to causes far more reliably than they feel like they should. Find w
 | Nothing at all, no light anywhere                           | Data reversed, or no power  | Is the data wire at the end the arrows point away from? Is the output's fuse actually seated?                                          |
 | Random flicker, wrong colours, pixels doing their own thing | Ground                      | Ground continuity from board to strip. This is the answer more often than everything else combined.                                    |
 | First pixel wrong, everything after it fine                 | Signal threshold            | Level shifter, and whether pixel one's BI pad is tied to ground. Not a broken strip.                                                   |
-| One side lights to a point, then dark to the end            | A dead chip at that pixel   | Count to the last lit pixel — that is the failed one. Power is fine; the message stopped there.                                        |
-| Far end dimmer, whites drifting pink or orange              | Voltage sag                 | Injection cable to that side's far end — connected, and to the same output.                                                            |
+| One side lights to a point, then dark to the end            | The chain breaks there      | Count to the last lit pixel and look just past it: a broken joint, or two dead chips in a row — WS2813 skips a single one. Power is fine; the message stopped there. |
+| Far end dimmer, whites drifting pink or orange              | Voltage sag                 | Injection cable to that side's far end — connected, and to the same output, after its fuse.                                                            |
 | Colours all wrong but consistently so — red comes out green | Colour order                | WLED's colour order setting. Send pure red, note what appears, adjust. Nothing is broken.                                              |
-| Fine at low brightness, chaotic or rebooting at high        | Limiter off or set too high | ABL on at 6000 mA. The supply is sagging and taking the ESP32 down with it.                                                            |
+| Fine at low brightness, chaotic or rebooting at high        | Limiter off or set too high | ABL on, 4 × 1250 mA. The supply is sagging and taking the ESP32 down with it.                                                            |
 | Only the last few pixels are dark, always the same ones     | Pixel count too low         | WLED's count against your actual count. Nobody is telling those pixels anything.                                                       |
 | Perfect on the bench, flickers once mounted                 | The ground again            | The joint you made while the strip was in the channel. Meter it under gentle tension.                                                  |
 | Everything dead, small burnt smell, once                    | Reverse polarity            | Stop. Disconnect mains. The board is likely gone — check polarity everywhere before replacing it, or you will lose the second one too. |
@@ -561,13 +611,24 @@ Symptoms map to causes far more reliably than they feel like they should. Find w
 
 **The frame lights** — 150 cm square, four sides independently addressable, controlled from your phone with no computer in the loop.
 
-**It survives a power cycle** — Comes back on the same hostname, same preset, without being told.
+**It survives a power cycle** — Comes back on the same hostname, same preset, without being told. That takes the boot preset from § 08, step 11.
 
 **The Pi drives it** — test_link.py passes all four checks and the sides light in order.
 
 **Nothing runs hot** — After an hour at full white, the profiles are warm, not hot, and the supply enclosure is not baking.
 
 That is the whole of Phase 1, and it is a working art piece on its own — someone can stand in the frame and be lit by it. Phase 2 changes only what *decides* the light: a microphone, a camera, a trigger. The wiring, the power and the control surface all stay exactly as you built them here.
+
+### 16 · Frame — the decisions still open
+
+The electronics are decided; the structure they hang on is not. This section only lists what is still open, so nothing gets settled by accident. None of these is answered here — tick each one off once you have decided it, and write the answer down next to it.
+
+- [ ] **Material** — what the frame around the four aluminium profiles is made of. It sets the weight, how the profiles are fixed, and whether the frame itself is metal that also has to be bonded to earth (§ 06).
+- [ ] **Corner joints** — how the four sides meet. They decide whether the frame comes apart for transport, and which cables have to pass a corner on their way to the enclosure: each side has its own feed, so no strip is wired to the next (§ 06).
+- [ ] **Freestanding or wall-mounted** — a 150 × 150 cm frame that people step into, on its own feet or fixed to a wall. It decides what the frame has to survive being leant on, and where the mains lead comes from.
+- [ ] **Where the enclosure sits** — on the frame, behind it, or on the floor beside it. It sets the length of the four side cables and the injection pairs, and how far the earth wire runs to the profiles (§ 06).
+- [ ] **Cable route** — how the four 4-core cables, the injection pairs, the earth wire, the mains lead and the network cable get from the enclosure to where they land, and where they are hidden.
+- [ ] **Connectors** — hard-wired, or plugs where the sides come apart. The fit-out list has GX16 4-pin connectors as an option; whether they are needed follows from the corner joints and from whether the frame travels.
 
 ------------------------------------------------------------------------
 

@@ -35,9 +35,17 @@ controller/
 ├── app.js            the program
 ├── vendor/           three.js r128 (MIT)
 ├── data/             pose artwork, wall photo, frame module, low-poly kit, poser mesh
-└── assets/           the pose artwork and wall photo as plain image files
+└── assets/           the pose artwork and wall photo as plain image files, and the fonts
 ```
+
+### Pi scripts
+
+[`pi/`](pi/) — `wled.py`, `frame.py`, `test_link.py`, `presets.py` and `bridge.py`: drive the frame from a Raspberry Pi or a laptop, prove the link, store fixed looks and a daily on/off time, and give the controller app a live connection to the real frame. `install-service.sh` makes that connection start with the Pi. Standard library only. **Not yet tested on the hardware** — see [`pi/README.md`](pi/README.md).
+
+### WLED configuration
+
+[`wled/`](wled/) — where the controller's exported `cfg.json` and `presets.json` go, and how to export and restore them. Empty until the frame has a tested configuration.
 
 ### Flashing lights
 
-text
+The Flash motion can go up to 12 flashes a second, and fast flashing can trigger seizures in photosensitive people. **Use public mode wherever people walk in unwarned:** controller menu → Device → *Limit flashing*, or lock it for everyone with `bridge.py --public`. It keeps the frame under 3 flashes a second. It lowers the risk; it does not replace a warning sign, and it does not limit the WLED app.

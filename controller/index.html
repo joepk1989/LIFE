@@ -31,8 +31,8 @@
         <button data-act="reset">Reset to default</button>
         <div class="kebab-sep"></div>
         <div class="kebab-tag">Build documents</div>
-        <a href="../docs/build-manual.md" target="_blank" rel="noopener">Build manual</a>
-        <a href="../docs/fit-out-list.md" target="_blank" rel="noopener">Fit-out list</a>
+        <a href="https://github.com/joepk1989/LIFE/blob/master/docs/build-manual.md" target="_blank" rel="noopener">Build manual</a>
+        <a href="https://github.com/joepk1989/LIFE/blob/master/docs/fit-out-list.md" target="_blank" rel="noopener">Fit-out list</a>
       </div>
     </div>
   </header>
@@ -295,7 +295,7 @@
             </div>
             <div class="field">
               <label for="perSide">Pixels per side</label>
-              <input id="perSide" type="number" min="4" max="300" step="1">
+              <input id="perSide" type="number" min="4" max="150" step="1">
             </div>
           </div>
           <label class="switch-row" for="cobToggle">
@@ -317,6 +317,15 @@
 
       <div class="pane" id="pane-device" hidden>
         <div class="card">
+          <div class="card-head"><h2>Public mode</h2><span class="card-sub">max 3 flashes / s</span></div>
+          <label class="switch-row" for="publicToggle">
+            <span>Limit flashing</span>
+            <span class="switch"><input type="checkbox" id="publicToggle"><span class="switch-track"></span></span>
+          </label>
+          <p class="react-note">For a room people walk into unwarned. Slows Flash, Comet, Sparkle and React to calmer rates; fast flashing can trigger seizures in photosensitive people. It lowers that risk, it does not remove it, and it cannot hold back other apps that talk to WLED.</p>
+          <p class="react-note" id="publicNote" hidden>Locked on by the bridge (<code>--public</code>).</p>
+        </div>
+        <div class="card">
           <div class="status"><span class="dot"></span><span id="devStatus">Not linked — the live link needs this page served by bridge.py over http.</span></div>
           <div class="field">
             <label for="hostName">Controller hostname</label>
@@ -336,9 +345,13 @@
             <span>Stream every pixel</span>
             <span class="switch"><input type="checkbox" id="liveStream"><span class="switch-track"></span></span>
           </label>
-          <p class="react-note">Off, the controller runs WLED&rsquo;s nearest effect to yours and the frame is only approximately this page. On, it shows exactly this page &mdash; and falls back to its own effects about two seconds after you stop, which is WLED protecting itself, not a fault.</p>
+          <p class="react-note">Off, the controller runs WLED&rsquo;s nearest effect to yours and the frame is only approximately this page. On, it shows this page pixel for pixel, dimmed by WLED &mdash; and falls back to its own effects about two seconds after you stop, which is WLED protecting itself, not a fault.</p>
           <div class="readout"><span>Sending</span><b id="liveRate">idle</b></div>
           <div class="readout" style="margin-top:8px"><span>Controller reports</span><b id="liveLeds">—</b></div>
+          <div id="liveWarn" hidden>
+            <p class="react-note" id="liveWarnText" role="status"></p>
+            <button class="btn ghost" id="liveMatch">Use the controller&rsquo;s count</button>
+          </div>
           <button class="btn ghost" id="liveSegs" style="margin-top:12px">Write the four segments</button>
         </div>
         <div class="card">
